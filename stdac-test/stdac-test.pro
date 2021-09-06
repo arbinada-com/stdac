@@ -6,8 +6,7 @@ CONFIG += console
 CONFIG += thread
 
 INCLUDEPATH += \
-    ../stdac/src \
-    ../stdac/include
+    ../
 
 LIBS_DIR = ../stdac/$${DESTDIR_SUBDIR}
 win32: LIBS += -L$$LIBS_DIR/ -lstdac
@@ -19,9 +18,11 @@ unix: PRE_TARGETDEPS += $$LIBS_DIR/libstdac.a
 #message(Pre targetdeps: $$PRE_TARGETDEPS)
 
 SOURCES += \
+    src/locale_utils_test.cpp \
+    src/provider_info_test.cpp \
     src/stdac_test.cpp
 
 HEADERS += \
-    src/stdac_test.h
+    src/locale_utils_test.h
 
 #PostLink_CopyFile(./data/*.*, ./$$DESTDIR/)

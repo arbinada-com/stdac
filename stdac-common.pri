@@ -43,7 +43,9 @@ CONFIG(stdac_gen_makefile) {
 }
 
 win32 {
-    CONFIG += c++20
+    CONFIG += c++2a
+    QMAKE_CXXFLAGS += -std:c++latest
+    # -std:c++20 => cl : Command line warning D9025 : overriding '/std:c++20' with '/std:c++latest'
 }
 unix {
     QMAKE_CXXFLAGS += -std=c++20 -pthread

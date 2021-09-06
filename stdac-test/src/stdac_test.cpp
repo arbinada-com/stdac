@@ -1,12 +1,7 @@
-﻿// stdac.cpp : Defines the entry point for the application.
-//
+﻿#include <gtest/gtest.h>
 
-#include "stdac_test.h"
-
-using namespace std;
-
-int main()
+int main(int argc, char *argv[])
 {
-	cout << "Hello CMake." << endl;
-	return 0;
+    ::testing::InitGoogleTest(&argc, argv);
+    return RUN_ALL_TESTS();
 }
