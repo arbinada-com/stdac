@@ -4,11 +4,30 @@
  */
 #define _SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING
 #include "locale_utils.h"
+#include <locale>
 #include <codecvt>
+#include <algorithm>
+#include <functional>
+#include <cwctype>
 #include "platforms.h"
 
 namespace stdac
 {
+
+/*
+ * locale_guard class
+ */
+locale_guard::locale_guard(int category, const char* new_locale_name)
+    : m_category(category)
+{
+    m_old_locale_name = std::setlocale(m_category, nullptr);
+    std::setlocale(m_category, new_locale_name);
+}
+
+locale_guard::~locale_guard()
+{
+    std::setlocale(m_category, m_old_locale_name.c_str());
+}
 
 /*
  * utf8cvt
@@ -61,6 +80,32 @@ std::string utf16cvt::to_utf8(const std::wstring& src)
     std::string dest;
     to_utf8(src, dest);
     return dest;
+}
+
+std::wstring utf16cvt::to_lower(const std::wstring& ws)
+{
+    std::wstring ws2(ws);
+    to_lower_inplace(ws2);
+    return ws2;
+}
+
+void utf16cvt::to_lower_inplace(std::wstring& ws)
+{
+    locale_guard lg(LC_ALL, "");
+    std::transform(ws.begin(), ws.end(), ws.begin(), std::towlower);
+}
+
+std::wstring utf16cvt::to_upper(const std::wstring& ws)
+{
+    std::wstring ws2(ws);
+    to_upper_inplace(ws2);
+    return ws2;
+}
+
+void utf16cvt::to_upper_inplace(std::wstring& ws)
+{
+    locale_guard lg(LC_ALL, "");
+    std::transform(ws.begin(), ws.end(), ws.begin(), std::towupper);
 }
 
 std::string utf16cvt::to_utf8(const std::u16string& src)

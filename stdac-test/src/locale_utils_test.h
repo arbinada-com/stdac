@@ -33,6 +33,15 @@ public:
     const std::string  Str05_ansi_cp1252  =  "\xC0\xC7\xC8\xC9\xCF\xD9\xE0\xE7\xE8\xE9\xEF\xF9";
                                            //   À   Ç   È   É   Ï   Ù   à   ç   è   é   ï   ù
     const std::wstring Str05_utf16_cp1252 = L"\u00C0\u00C7\u00C8\u00C9\u00CF\u00D9\u00E0\u00E7\u00E8\u00E9\u00EF\u00F9";
+                                           //   À     Ç     È     É     Ï     Ù     à     ç     è     é     ï     ù
+    const std::wstring Str06_utf16_cp1251_upper = L"\u0410\u0411\u0412\u042E\u042F";
+                                                 //   А     Б     В     Ю     Я
+    const std::wstring Str06_utf16_cp1251_lower = L"\u0430\u0431\u0432\u044E\u044F";
+                                                 //   а     б     в     ю     я
+    const std::wstring Str06_utf16_cp1252_upper = L"\u00C0\u00C7\u00C8\u00C9\u00CF\u00D9";
+                                                 //   À     Ç     È     É     Ï     Ù
+    const std::wstring Str06_utf16_cp1252_lower = L"\u00E0\u00E7\u00E8\u00E9\u00EF\u00F9";
+                                                 //   à     ç     è     é     ï     ù
 };
 
 }

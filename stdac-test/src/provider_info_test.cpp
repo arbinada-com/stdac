@@ -14,6 +14,8 @@ TEST(ProviderInfoTest, Init)
 {
     string name = "SQLServer";
     EXPECT_EQ(provider_info(name).name(), name);
+    wstring wname = L"SQLServer";
+    EXPECT_EQ(provider_info(wname).name(), name);
 }
 
 }
