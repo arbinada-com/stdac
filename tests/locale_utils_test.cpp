@@ -3,7 +3,7 @@
  (c) 2021 Serguei Tarassov (see license)
  */
 #include "locale_utils_test.h"
-#include "stdac/src/utils/locale_utils.h"
+#include "locale_utils.h"
 
 namespace stdac::test
 {

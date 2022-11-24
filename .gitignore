@@ -349,9 +349,6 @@ MigrationBackup/
 # Ionide (cross platform F# VS Code tools) working folder
 .ionide/
 
-# Qt Creator default generated makefiles
-Makefile.Release
-Makefile.Debug
-Makefile
-/.qmake.stash
-.qmake.stash
+# Project specific
+/bin/
+/obj/

@@ -3,7 +3,7 @@
  (c) 2021 Serguei Tarassov (see license)
  */
 #include <gtest/gtest.h>
-#include "stdac/include/provider_info.h"
+#include "provider_info.h"
 
 namespace stdac::test
 {
