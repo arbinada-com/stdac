@@ -1,7 +1,9 @@
 /*
  ST DAC for C++
- (c) 2021 Serguei Tarassov (see license)
+ (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
 #pragma once
 
 #include "stdac_version.h"
+#include "stdac/exceptions.h"
+#include "stdac/connection.h"
