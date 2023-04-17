@@ -2,7 +2,7 @@
  ST DAC for C++
  (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
-#include "string_utils.h"
+#include "string_utils.hpp"
 
 namespace stdac
 {

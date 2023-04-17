@@ -3,8 +3,9 @@
  (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
 #pragma once
+
 #include <string>
-#include "connection_string.h"
+#include <memory>
 
 namespace stdac
 {
@@ -12,23 +13,25 @@ namespace stdac
 class connection
 {
 public:
-    // Trabsaction control
+    explicit connection(const std::string& conn_str);
+    ~connection();
+public: // Methods
+    // Transaction control
     void begin_transaction();
     void commit_transaction();
     void rollback_transaction();
-public:
     // Connection lifetime and state
-    void open(const std::string& conn_str);
-    void open(const connection_string& conn_str);
+    void open();
     void close();
     void open_schema();
-public:
     // Statement control
     void execute();
     void cancel();
-
+public: // Properties
+    const std::string& connection_string() const;
 private:
-    connection_string m_cstr;
+    class connection_impl;
+    std::unique_ptr<connection_impl> m_impl;
 };
 
 }

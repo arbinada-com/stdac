@@ -22,7 +22,6 @@ Install googletest framework (version 12.x or later). Example:
     tar xf release-1.12.1.tar.gz
     cd googletest-release-1.12.1
     cmake CMakeLists.txt
-    make
     sudo make install
 
 Build all

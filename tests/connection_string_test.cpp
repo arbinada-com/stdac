@@ -3,18 +3,22 @@
  (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
 #include <gtest/gtest.h>
-#include "stdac/connection_string.h"
+#include "connection_strings.hpp"
+
+using namespace std;
 
 namespace stdac::test
 {
 
-class ConnectionStringTest : public testing::Test
+class ConnectionStringsTest : public testing::Test
+{};
 
-TEST_F(ConnectionStringTest, Initializations_MSSQL)
+TEST_F(ConnectionStringsTest, Initializations_MSSQL)
 {
-	stdac::connection_string cs("Provider = mssql");
+	const string cs1 = "Provider = mssql";
+	stdac::connection_string_parser cs(cs1);
 	EXPECT_EQ(cs.provider(), data_provider_t::mssql);
-	EXPECT_EQ(cs.server_port(), default_server_port(data_provider_t::mssql));
+	EXPECT_FALSE(cs.server_port().has_value());
 }
 
 }

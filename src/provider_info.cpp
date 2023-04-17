@@ -1,5 +1,9 @@
-#include "provider_info.h"
-#include "locale_utils.h"
+/*
+ ST DAC for C++
+ (c) 2023 Serguei Tarassov <serge@arbinada.com>
+ */
+#include "provider_info.hpp"
+#include "locale_utils.hpp"
 
 namespace stdac
 {

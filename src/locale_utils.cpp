@@ -3,13 +3,13 @@
  (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
 #define _SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING
-#include "locale_utils.h"
+#include "stdac/platforms.h"
+#include "locale_utils.hpp"
 #include <locale>
 #include <codecvt>
 #include <algorithm>
 #include <functional>
 #include <cwctype>
-#include "platforms.h"
 
 namespace stdac
 {

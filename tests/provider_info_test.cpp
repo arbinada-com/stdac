@@ -3,7 +3,7 @@
  (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
 #include <gtest/gtest.h>
-#include "provider_info.h"
+#include "data_providers.hpp"
 
 namespace stdac::test
 {

@@ -2,8 +2,8 @@
  ST DAC for C++
  (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
-#include "locale_utils_test.h"
-#include "locale_utils.h"
+#include "locale_utils_test.hpp"
+#include "locale_utils.hpp"
 
 namespace stdac::test
 {

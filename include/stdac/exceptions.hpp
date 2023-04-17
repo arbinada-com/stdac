@@ -3,6 +3,7 @@
  (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
 #pragma once
+
 #include <exception>
 #include <string>
 
@@ -24,7 +25,7 @@ class not_implemented_exception : public stdac::exception
 {
 public:
 	not_implemented_exception()
-		: stdac::exception("Not implemented")
+		: exception("Not implemented")
 	{}
 };
 

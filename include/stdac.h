@@ -4,6 +4,7 @@
  */
 #pragma once
 
-#include "stdac_version.h"
-#include "stdac/exceptions.h"
-#include "stdac/connection.h"
+#include "stdac/platforms.h"
+#include "stdac/version.hpp"
+#include "stdac/exceptions.hpp"
+#include "stdac/connection.hpp"
