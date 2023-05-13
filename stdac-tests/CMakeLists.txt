@@ -18,6 +18,7 @@ target_sources(stdac-tests
         connection_string_test.cpp
         locale_utils_test.cpp
         provider_info_test.cpp
+        string_utils_test.cpp
 )
 
 target_include_directories(stdac-tests
@@ -35,5 +36,6 @@ target_link_libraries(stdac-tests
     PRIVATE
         stdac
         gtest
+        fmt
 )
 

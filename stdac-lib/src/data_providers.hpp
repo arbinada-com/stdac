@@ -31,6 +31,8 @@ public:
     provider_info& operator =(provider_info&&) = default;
 public:
     const std::string& name() const { return m_name; }
+public:
+    static data_provider_t parse(const std::string& provider_name);
 private:
     std::string m_name;
     data_provider_t m_provider_type;

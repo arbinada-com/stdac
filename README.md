@@ -1,19 +1,21 @@
 # ST DAC
+
 Data access components for C++ applications
 
-## How to build
+# How to build
 
-Common syntax:
+## Dependencies
 
-    make [config=(release | debug)] <target>
+### FMT library
 
-Build configuration is "release" by default.
+As GCC and stdlib++ does not support `std::format` yet, you have to install FMT
 
-### Build library only
+* Insatallation guide: https://fmt.dev/latest/usage.html
+* GitHub repository: https://github.com/fmtlib/fmt
 
-    make libstdac
+### Googletest
 
-### Build with tests
+Required only if you want to build also the tests
 
 Install googletest framework (version 12.x or later). Example:
 
@@ -24,7 +26,16 @@ Install googletest framework (version 12.x or later). Example:
     cmake CMakeLists.txt
     sudo make install
 
-Build all
+## Build library only
 
-    make all
+Build configuration is "Release" by default. Go to `stdac-lib` directory.
+
+    mkdir build
+    cd build
+    cmake ..
+    make
+
+## Build with tests
+
+Same as for library but use the `stdac-test` directory
 

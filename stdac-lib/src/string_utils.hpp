@@ -8,10 +8,20 @@
 namespace stdac
 {
 
-class string_utils
+class strutils
 {
 public:
-    string_utils();
+    static bool equal_ci(const std::string& s1, const std::string& s2);
+    static std::string ltrim(std::string s);
+    static void ltrim_inplace(std::string& s);
+    static std::string rtrim(std::string s);
+    static void rtrim_inplace(std::string& s);
+    static std::string trim(std::string s);
+    static void trim_inplace(std::string& s);
+    static std::string to_lower(std::string s);
+    static void to_lower_inplace(std::string& s);
+    static std::string to_upper(std::string s);
+    static void to_upper_inplace(std::string& s);
 };
 
 }

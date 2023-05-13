@@ -3,11 +3,86 @@
  (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
 #include "string_utils.hpp"
+#include <algorithm>
 
 namespace stdac
 {
 
-string_utils::string_utils()
-{}
+/*
+ * strutils
+ */
+bool strutils::equal_ci(const std::string& s1, const std::string& s2)
+{
+    if (s1.size() != s2.size())
+        return false;
+    for (size_t i = 0; i != s1.size(); ++i)
+        if (std::tolower(s1[i]) != std::tolower(s2[i]))
+            return false;
+    return true;
+}
+
+std::string strutils::ltrim(std::string s)
+{
+    ltrim_inplace(s);
+    return s;
+}
+
+void strutils::ltrim_inplace(std::string& s)
+{
+    s.erase(
+        s.begin(),
+        std::find_if(s.begin(), s.end(), [](unsigned char ch) { return !std::isspace(ch); })
+    );
+}
+
+
+std::string strutils::rtrim(std::string s)
+{
+    rtrim_inplace(s);
+    return s;
+}
+
+void strutils::rtrim_inplace(std::string& s)
+{
+    s.erase(
+        std::find_if(s.rbegin(), s.rend(), [](unsigned char ch) { return !std::isspace(ch); }).base(),
+        s.end()
+    );
+}
+
+
+std::string strutils::trim(std::string s)
+{
+    trim_inplace(s);
+    return s;
+}
+
+void strutils::trim_inplace(std::string& s)
+{
+    ltrim_inplace(s);
+    rtrim_inplace(s);
+}
+
+std::string strutils::to_lower(std::string s)
+{
+    to_lower_inplace(s);
+    return s;
+}
+
+void strutils::to_lower_inplace(std::string& s)
+{
+    std::for_each(s.begin(), s.end(), [&](char& ch) { ch = std::tolower(ch); });
+}
+
+std::string strutils::to_upper(std::string s)
+{
+    to_upper_inplace(s);
+    return s;
+}
+
+void strutils::to_upper_inplace(std::string& s)
+{
+    std::for_each(s.begin(), s.end(), [&](char& ch) { ch = std::toupper(ch); });
+}
 
 }

@@ -21,12 +21,21 @@ protected:
 	std::string m_msg;
 };
 
+
 class not_implemented_exception : public stdac::exception
 {
 public:
 	not_implemented_exception()
 		: exception("Not implemented")
 	{}
+};
+
+
+class invalid_connection_string_exception : public stdac::exception
+{
+public:
+    explicit invalid_connection_string_exception(const std::string& conn_str);
+    invalid_connection_string_exception(const std::string& conn_str, const std::string& msg);
 };
 
 }
