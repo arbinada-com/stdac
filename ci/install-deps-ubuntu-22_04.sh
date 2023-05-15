@@ -6,7 +6,7 @@ sudo apt install gcc g++ -y
 
 # Libs
 # sudo apt install libmysqlcppconn-dev -y
-# sudo apt install libpq-dev libpqxx-dev -y
+sudo apt install libpq-dev -y
 
 # Qt Creator IDE
 sudo apt install clang cmake -y
