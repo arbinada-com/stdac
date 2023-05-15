@@ -3,7 +3,7 @@
  (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
 #include <gtest/gtest.h>
-#include "string_utils.hpp"
+#include "utils/string_utils.hpp"
 
 using namespace std;
 

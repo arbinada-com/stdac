@@ -3,7 +3,7 @@
  (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
 #include "provider_info.hpp"
-#include "locale_utils.hpp"
+#include "utils/locale_utils.hpp"
 
 namespace stdac
 {

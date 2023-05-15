@@ -5,7 +5,7 @@
 #include "connection_strings.hpp"
 #include <fmt/format.h>
 #include "stdac/exceptions.hpp"
-#include "string_utils.hpp"
+#include "utils/string_utils.hpp"
 
 namespace stdac
 {

@@ -32,9 +32,20 @@ target_sources(${STDAC_LIB_TARGET_NAME}
         src/connection_strings.cpp
         src/data_providers.cpp
         src/exceptions.cpp
-        src/locale_utils.cpp
         src/provider_info.cpp
-        src/string_utils.cpp
+        src/utils/config_utils.hpp
+        src/utils/config_utils.cpp
+        src/utils/locale_utils.hpp
+        src/utils/locale_utils.cpp
+        src/utils/numeric_parser.hpp
+        src/utils/numeric_parser.cpp
+        src/utils/string_utils.hpp
+        src/utils/string_utils.cpp
+        src/utils/test_utils.hpp
+        src/utils/test_utils.cpp
+    PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/connection.hpp
 )
 
 target_include_directories(${STDAC_LIB_TARGET_NAME}
@@ -55,10 +66,16 @@ add_executable(${STDAC_TEST_TARGET_NAME})
 target_sources(${STDAC_TEST_TARGET_NAME}
     PRIVATE
         tests/main.cpp
+        tests/dac_fixture.hpp
+        tests/dac_fixture.cpp
         tests/connection_string_test.cpp
-        tests/locale_utils_test.cpp
+        tests/connection_test.cpp
         tests/provider_info_test.cpp
-        tests/string_utils_test.cpp
+        tests/utils/config_utils_test.cpp
+        tests/utils/locale_utils_test.hpp
+        tests/utils/locale_utils_test.cpp
+        tests/utils/numeric_parser_test.cpp
+        tests/utils/string_utils_test.cpp
 )
 
 target_include_directories(${STDAC_TEST_TARGET_NAME}
