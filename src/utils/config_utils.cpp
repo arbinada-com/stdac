@@ -47,7 +47,8 @@ void config_reader::read_stream(std::istream& src)
                     np.sign_allowed(true);
                     np.read_string(s);
                     using nt = parsers::numeric_parser::numeric_type;
-                    switch (np.type()) {
+                    switch (np.type())
+                    {
                     case nt::nt_decimal:
                     case nt::nt_float:
                         m_store.set_value(name, std::stod(np.value()));
