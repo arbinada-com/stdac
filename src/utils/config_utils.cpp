@@ -12,6 +12,74 @@
 namespace stdac
 {
 
+/*
+ * config_item_name
+ */
+config_item_name::config_item_name(const std::string& value_name)
+    : config_item_name("", value_name)
+{}
+
+config_item_name::config_item_name(const std::string& section_name, const std::string& value_name)
+    : m_section_name(section_name),
+      m_value_name(value_name)
+{}
+
+std::string config_item_name::full_name() const
+{
+    return m_section_name +
+            (m_section_name.empty() ? "" : ".") +
+            m_value_name;
+}
+
+/*
+ * config_store
+ */
+config_store::value_t config_store::get_value(const config_item_name& name) const
+{
+    auto section_it = m_data.find(to_key(name.section_name()));
+    if (section_it != m_data.end())
+    {
+        auto value_it = section_it->second.find(to_key(name.value_name()));
+        if (value_it != section_it->second.end())
+            return value_it->second;
+    }
+    throw config_store_exception("Value not found {}", name);
+}
+
+void config_store::set_value(const config_item_name& name, const value_t& value)
+{
+    auto section_it = m_data.find(to_key(name.section_name()));
+    if (section_it == m_data.end())
+        section_it = m_data.insert(data_t::value_type(to_key(name.section_name()), section_data_t())).first;
+    section_it->second[to_key(name.value_name())] = value;
+}
+
+bool config_store::value_exists(const config_item_name& name)
+{
+    auto section_it = m_data.find(to_key(name.section_name()));
+    if (section_it == m_data.end())
+        return false;
+    auto value_it = section_it->second.find(to_key(name.value_name()));
+    return value_it != section_it->second.end();
+}
+
+std::string config_store::to_key(const std::string& name)
+{
+    return strutils::to_lower(name);
+}
+
+
+/*
+ * config_store_exception
+ */
+config_store_exception::config_store_exception(const std::string& msg_fmt, const config_item_name& name)
+    : stdac::exception(fmt::format(fmt::runtime(msg_fmt), name.full_name()))
+{}
+
+
+/*
+ * config_reader
+ */
 config_reader::config_reader(config_store& store)
     : m_store(store),
       m_value_delimiter("="),
@@ -22,18 +90,27 @@ void config_reader::read_stream(std::istream& src)
 {
     std::string line;
     std::size_t line_num = 0;
+    std::string section_name;
     while (std::getline(src, line))
     {
         line_num++;
         line = strutils::trim(line);
+        strutils::ltrim_inplace(line);
         if (line.empty() || m_line_comments.find(line[0]) != m_line_comments.end())
             continue;
+        if (line[0] == '[')
+        {
+            section_name = line.substr(1);
+            section_name.pop_back();
+            continue;
+        }
         std::size_t pos = line.find(m_value_delimiter);
         if (pos != std::string::npos)
         {
-            std::string name = strutils::rtrim(line.substr(0, pos));
-            if (name.empty())
+            std::string key = strutils::rtrim(line.substr(0, pos));
+            if (key.empty())
                 throw stdac::exception(fmt::format("Parameter name is empty. Line: {}", line_num));
+            config_item_name name(section_name, key);
             std::string s = strutils::ltrim(line.substr(pos + 1));
             if (s.size() > 0)
             {

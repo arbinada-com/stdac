@@ -1,19 +1,18 @@
-# Copy the file to the directory of stdac-tests
-# Rename *.template -> *.conf (delete .template)
+# Copy the file to the 'stdac-tests' executable directory
+# Rename '*.template' to '*.conf'
 # Edit required parameters
 
-# Turns on/off the tests on specific database
-PostgreSQL = on
-SQLServer = off
-
-# Admin connection strings
-# Should have rights to create and drop test databases
-# Mandatory
-PostgreSQL.conn_str_admin = Provider=postgresql;Server=localhost;UserName=postgres;Password=PassW0rd
-SQLServer.conn_str_admin = Provider=mssql;Server=localhost;UserName=sa;Password=PassW0rd
-
-# User connection strings
+[PostgreSQL]
+# Turns on/off the tests on specific DBMS
+enabled = true
+# Admin connection strings (mandatory)
+# Should have system DBA rights to create and drop test databases, manage users, connections etc.
+conn_str_admin = Provider=postgresql;Server=localhost;UserName=postgres;Password=PassW0rd
+# User connection strings (mandatory)
 # Should have full rights to test database only
-# Mandatory
-PostgreSQL.conn_str_test = Provider=postgresql;Server=localhost;Database=stdac_test;Schema=public;UserName=stdac_test;Password=PassW0rd
-SQLServer.conn_str_test = Provider=mssql;Server=localhost;Database=stdac_test;UserName=stdac_test;Password=PassW0rd
+conn_str_user = Provider=postgresql;Server=localhost;Database=stdac_test;Schema=public;UserName=stdac_test;Password=PassW0rd
+
+[SQLServer]
+enabled = false
+conn_str_admin = Provider=mssql;Server=localhost;UserName=sa;Password=PassW0rd
+conn_str_user = Provider=mssql;Server=localhost;Database=stdac_test;UserName=stdac_test;Password=PassW0rd
