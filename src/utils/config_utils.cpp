@@ -46,6 +46,16 @@ config_store::value_t config_store::get_value(const config_item_name& name) cons
     throw config_store_exception("Value not found {}", name);
 }
 
+config_store::value_t config_store::get_value(const std::string& value_name) const
+{
+    return get_value(config_item_name(value_name));
+}
+
+config_store::value_t config_store::get_value(const std::string& section_name, const std::string& value_name) const
+{
+    return get_value(config_item_name(section_name, value_name));
+}
+
 void config_store::set_value(const config_item_name& name, const value_t& value)
 {
     auto section_it = m_data.find(to_key(name.section_name()));

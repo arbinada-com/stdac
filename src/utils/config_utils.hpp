@@ -39,6 +39,8 @@ public:
     typedef std::map<std::string, section_data_t> data_t;
 public:
     value_t get_value(const config_item_name& name) const;
+    value_t get_value(const std::string& value_name) const;
+    value_t get_value(const std::string& section_name, const std::string& value_name) const;
     void set_value(const config_item_name& name, const value_t& value);
     bool value_exists(const config_item_name& name);
 private:
