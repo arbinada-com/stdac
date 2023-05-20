@@ -6,6 +6,7 @@
 
 #include <exception>
 #include <string>
+#include <fmt/format.h>
 
 namespace stdac
 {
@@ -13,7 +14,12 @@ namespace stdac
 class exception : public std::exception
 {
 public:
+    exception() = delete;
 	explicit exception(const std::string& msg);
+    template<typename ... Args>
+    exception(const std::string& format, Args&& ... args)
+        : exception(fmt::format(fmt::runtime(format), std::forward<Args>(args)...))
+    {}
 public:
 	const std::string& message() const { return m_msg; }
 	const char* what() const noexcept override { return m_msg.c_str(); }

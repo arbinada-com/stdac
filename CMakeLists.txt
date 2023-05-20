@@ -32,7 +32,7 @@ target_sources(${STDAC_LIB_TARGET_NAME}
         src/connection_strings.cpp
         src/data_providers.cpp
         src/exceptions.cpp
-        src/provider_info.cpp
+        src/variants.cpp
         src/utils/config_utils.hpp
         src/utils/config_utils.cpp
         src/utils/locale_utils.hpp
@@ -46,6 +46,8 @@ target_sources(${STDAC_LIB_TARGET_NAME}
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac.h
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/connection.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/exceptions.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/variants.hpp
 )
 
 target_include_directories(${STDAC_LIB_TARGET_NAME}
@@ -70,7 +72,7 @@ target_sources(${STDAC_TEST_TARGET_NAME}
         tests/dac_fixture.cpp
         tests/connection_string_test.cpp
         tests/connection_test.cpp
-        tests/provider_info_test.cpp
+        tests/data_providers_test.cpp
         tests/utils/config_utils_test.cpp
         tests/utils/locale_utils_test.hpp
         tests/utils/locale_utils_test.cpp
@@ -97,6 +99,22 @@ target_link_libraries(${STDAC_TEST_TARGET_NAME}
 )
 
 compile_features(${STDAC_TEST_TARGET_NAME})
+
+#
+# Post build actions
+#
+set(STDAC_TEST_CONFIG_FILENAME stdac-test.conf)
+set(STDAC_TEST_CONFIG_FILEPATH ${CMAKE_CURRENT_SOURCE_DIR}/tests/${STDAC_TEST_CONFIG_FILENAME})
+# CMake configuration-time checks: run CMake again to reconfigure e.g. after creating test config file
+if(EXISTS "${STDAC_TEST_CONFIG_FILEPATH}")
+    add_custom_command(
+        TARGET ${STDAC_TEST_TARGET_NAME}
+        POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy "${STDAC_TEST_CONFIG_FILEPATH}" "${CMAKE_BINARY_DIR}/${STDAC_TEST_CONFIG_FILENAME}"
+    )
+else()
+    message(WARNING "Test configuration file not found: ${STDAC_TEST_CONFIG_FILENAME}")
+endif()
 
 
 

@@ -6,9 +6,9 @@
 #include <iostream>
 #include <string>
 #include <set>
-#include <variant>
 #include <map>
 #include "stdac/exceptions.hpp"
+#include "stdac/variants.hpp"
 
 namespace stdac
 {
@@ -33,16 +33,26 @@ private:
 
 class config_store
 {
-public:
-    typedef std::variant<std::string, int, int64_t, double, bool> value_t;
-    typedef std::map<std::string, value_t> section_data_t;
+    typedef std::map<std::string, dbvariant> section_data_t;
     typedef std::map<std::string, section_data_t> data_t;
 public:
-    value_t get_value(const config_item_name& name) const;
-    value_t get_value(const std::string& value_name) const;
-    value_t get_value(const std::string& section_name, const std::string& value_name) const;
-    void set_value(const config_item_name& name, const value_t& value);
+    config_store() = default;
+    config_store(const config_store&) = default;
+    config_store& operator =(const config_store&) = default;
+    config_store(config_store&&) = default;
+    config_store& operator =(config_store&&) = default;
+public:
+    void clear();
+    dbvariant get_value(const config_item_name& name) const;
+    dbvariant get_value_default(const config_item_name& name, const dbvariant& default_value) const;
+    dbvariant get_value(const std::string& value_name) const;
+    dbvariant get_value_default(const std::string& value_name, const dbvariant& default_value) const;
+    dbvariant get_value(const std::string& section_name, const std::string& value_name) const;
+    dbvariant get_value_default(const std::string& section_name, const std::string& value_name, const dbvariant& default_value) const;
+    void set_value(const config_item_name& name, const dbvariant& value);
     bool value_exists(const config_item_name& name);
+private:
+    dbvariant internal_get_value(const config_item_name& name, const dbvariant& default_value, const bool throw_exception) const;
 private:
     static std::string to_key(const std::string& name);
 private:

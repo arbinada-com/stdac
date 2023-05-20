@@ -3,6 +3,10 @@
  (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
 #include "dac_fixture.hpp"
+#include <filesystem>
+
+using namespace std;
+namespace fs = std::filesystem;
 
 namespace stdac::test
 {
@@ -34,7 +38,8 @@ void DacFixture::TearDown()
 
 bool DacFixture::IsDBMSEnabled(const data_provider_t provider_type) const
 {
-
+    provider_info pi(provider_type);
+    return m_conf.get_value_default(pi.name(), "enabled", false).as_bool();
 }
 
 void DacFixture::CreateTestDatabase(data_provider_t provider_type)
@@ -44,7 +49,11 @@ void DacFixture::CreateTestDatabase(data_provider_t provider_type)
 
 void DacFixture::LoadConfig()
 {
-
+    const fs::path config_file_name = "stdac-test.conf";
+    ASSERT_TRUE(fs::exists(config_file_name));
+    m_conf.clear();
+    config_reader reader(m_conf);
+    reader.read_file(config_file_name);
 }
 
 }

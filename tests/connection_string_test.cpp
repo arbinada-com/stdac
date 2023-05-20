@@ -17,7 +17,7 @@ TEST_F(ConnectionStringsTest, Initializations_MSSQL)
 {
 	const string cs1 = "Provider = mssql";
 	stdac::connection_string_parser cs(cs1);
-	EXPECT_EQ(cs.provider(), data_provider_t::mssql);
+	EXPECT_EQ(cs.provider(), data_provider_t::sqlserver);
 	EXPECT_FALSE(cs.server_port().has_value());
 }
 

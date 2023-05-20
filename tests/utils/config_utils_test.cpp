@@ -45,12 +45,12 @@ TEST_F(ConfigReaderTest, ReadFromFile)
     config_store cstore;
     config_reader reader(cstore);
     reader.read_file(file1);
-    EXPECT_EQ(std::get<string>(cstore.get_value("val1")), "String value 1");
-    EXPECT_EQ(std::get<int>(cstore.get_value("val2")), 12345);
-    EXPECT_EQ(std::get<double>(cstore.get_value("val3")), 12345.6789);
-    EXPECT_TRUE(std::get<bool>(cstore.get_value("val4")));
-    EXPECT_EQ(std::get<int>(cstore.get_value("Section 1", "val1")), 45678);
-    EXPECT_FALSE(std::get<bool>(cstore.get_value("Section 1", "val2")));
+    EXPECT_EQ(cstore.get_value("val1").as_string(), "String value 1");
+    EXPECT_EQ(cstore.get_value("val2").as_int(), 12345);
+    EXPECT_EQ(cstore.get_value("val3").as_float(), 12345.6789);
+    EXPECT_TRUE(cstore.get_value("val4").as_bool());
+    EXPECT_EQ(cstore.get_value("Section 1", "val1").as_int(), 45678);
+    EXPECT_FALSE(cstore.get_value("Section 1", "val2").as_bool());
     fs::remove(file1);
 }
 

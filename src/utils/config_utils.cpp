@@ -4,7 +4,6 @@
  */
 #include "config_utils.hpp"
 #include <fstream>
-#include <fmt/format.h>
 #include "stdac/exceptions.hpp"
 #include "string_utils.hpp"
 #include "numeric_parser.hpp"
@@ -34,7 +33,12 @@ std::string config_item_name::full_name() const
 /*
  * config_store
  */
-config_store::value_t config_store::get_value(const config_item_name& name) const
+void config_store::clear()
+{
+    m_data.clear();
+}
+
+dbvariant config_store::internal_get_value(const config_item_name& name, const dbvariant& default_value, const bool throw_exception) const
 {
     auto section_it = m_data.find(to_key(name.section_name()));
     if (section_it != m_data.end())
@@ -43,20 +47,43 @@ config_store::value_t config_store::get_value(const config_item_name& name) cons
         if (value_it != section_it->second.end())
             return value_it->second;
     }
-    throw config_store_exception("Value not found {}", name);
+    if (throw_exception)
+        throw config_store_exception("Value not found {}", name);
+    return default_value;
 }
 
-config_store::value_t config_store::get_value(const std::string& value_name) const
+dbvariant config_store::get_value(const config_item_name& name) const
 {
-    return get_value(config_item_name(value_name));
+    return internal_get_value(name, dbvariant::null(), true);
 }
 
-config_store::value_t config_store::get_value(const std::string& section_name, const std::string& value_name) const
+dbvariant config_store::get_value_default(const config_item_name& name, const dbvariant& default_value) const
 {
-    return get_value(config_item_name(section_name, value_name));
+    return internal_get_value(name, default_value, false);
 }
 
-void config_store::set_value(const config_item_name& name, const value_t& value)
+dbvariant config_store::get_value(const std::string& value_name) const
+{
+    return internal_get_value(config_item_name(value_name), dbvariant::null(), true);
+}
+
+dbvariant config_store::get_value_default(const std::string& value_name, const dbvariant& default_value) const
+{
+    return internal_get_value(config_item_name(value_name), default_value, false);
+}
+
+dbvariant config_store::get_value(const std::string& section_name, const std::string& value_name) const
+{
+    return internal_get_value(config_item_name(section_name, value_name), dbvariant::null(), true);
+}
+
+dbvariant config_store::get_value_default(const std::string& section_name, const std::string& value_name, const dbvariant& default_value) const
+{
+    return internal_get_value(config_item_name(section_name, value_name), default_value, false);
+}
+
+
+void config_store::set_value(const config_item_name& name, const dbvariant& value)
 {
     auto section_it = m_data.find(to_key(name.section_name()));
     if (section_it == m_data.end())
@@ -83,7 +110,7 @@ std::string config_store::to_key(const std::string& name)
  * config_store_exception
  */
 config_store_exception::config_store_exception(const std::string& msg_fmt, const config_item_name& name)
-    : stdac::exception(fmt::format(fmt::runtime(msg_fmt), name.full_name()))
+    : stdac::exception(msg_fmt, name.full_name())
 {}
 
 
@@ -119,7 +146,7 @@ void config_reader::read_stream(std::istream& src)
         {
             std::string key = strutils::rtrim(line.substr(0, pos));
             if (key.empty())
-                throw stdac::exception(fmt::format("Parameter name is empty. Line: {}", line_num));
+                throw stdac::exception("Parameter name is empty. Line: {}", line_num);
             config_item_name name(section_name, key);
             std::string s = strutils::ltrim(line.substr(pos + 1));
             if (s.size() > 0)
@@ -164,7 +191,7 @@ void config_reader::read_file(const std::string& filename)
 {
     std::ifstream src(filename);
     if (!src.is_open())
-        throw stdac::exception(fmt::format("Unable to open file: {}", filename));
+        throw stdac::exception("Unable to open file: {}", filename);
     read_stream(src);
 }
 

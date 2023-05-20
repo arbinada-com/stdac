@@ -1,5 +1,4 @@
 #include "stdac/exceptions.hpp"
-#include "fmt/format.h"
 
 namespace stdac
 {
@@ -19,7 +18,7 @@ invalid_connection_string_exception::invalid_connection_string_exception(const s
 {}
 
 invalid_connection_string_exception::invalid_connection_string_exception(const std::string& conn_str, const std::string& msg)
-    : stdac::exception(fmt::format("Invalid connection string: {}\n{}", msg, conn_str))
+    : stdac::exception("Invalid connection string: {}\n{}", msg, conn_str)
 {}
 
 
