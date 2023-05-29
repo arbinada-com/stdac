@@ -73,6 +73,7 @@ target_sources(${STDAC_TEST_TARGET_NAME}
         tests/connection_string_test.cpp
         tests/connection_test.cpp
         tests/data_providers_test.cpp
+        tests/variants_test.cpp
         tests/utils/config_utils_test.cpp
         tests/utils/locale_utils_test.hpp
         tests/utils/locale_utils_test.cpp

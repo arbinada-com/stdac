@@ -7,6 +7,8 @@
 #include <string>
 #include <cstdint>
 #include <exception>
+#include <typeinfo>
+#include <fmt/format.h>
 
 namespace stdac
 {
@@ -15,12 +17,23 @@ class bad_dbvariant_access : public std::bad_variant_access
 {
 public:
     bad_dbvariant_access(const std::string& message);
+    template<typename... Args>
+    bad_dbvariant_access(const std::string& format, Args&& ... args)
+        : bad_dbvariant_access(fmt::format(fmt::runtime(format), std::forward<Args>(args)...))
+    {}
 public:
     const std::string& message() const { return m_message; }
     const char* what() const noexcept override { return m_message.c_str(); }
-private:
+protected:
     std::string m_message;
 };
+
+class bad_dbvariant_convertion : public bad_dbvariant_access
+{
+public:
+    bad_dbvariant_convertion(const std::type_info& from_type, const std::type_info& to_type);
+};
+
 
 class dbvariant
 {
@@ -32,6 +45,8 @@ public:
     dbvariant(const int value);
     dbvariant(const int64_t value);
     dbvariant(const std::string& value);
+    dbvariant(const char value);
+    dbvariant(const char* value);
     dbvariant(const dbvariant&) = default;
     dbvariant& operator =(const dbvariant&) = default;
     dbvariant(dbvariant&&) = default;
@@ -46,6 +61,7 @@ public:
     int64_t as_bigint() const;
     double as_float() const;
     const std::string& as_string() const;
+    bool is_string() const;
 private:
     value_t m_value = std::monostate();
 };
