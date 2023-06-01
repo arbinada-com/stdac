@@ -18,7 +18,10 @@ class ConnectionFixture : public DacFixture
 protected:
     void TestOpen()
     {
-
+        provider_info pi(m_data_provider_type);
+        string conn_str = m_conf.get_value(pi.name(), "conn_str_user").as_string();
+        connection cn(conn_str);
+        cn.open();
     }
 };
 

@@ -26,36 +26,41 @@ bad_dbvariant_convertion::bad_dbvariant_convertion(const std::type_info& from_ty
  * dbvariant
  */
 dbvariant::dbvariant()
-    : m_value(std::monostate())
+    : m_value(std::monostate()), m_type(dbvar_t::vt_null)
 {}
 
 dbvariant::dbvariant(const bool value)
-    : m_value(value)
+    : m_value(value), m_type(dbvar_t::vt_bool)
 {}
 
 dbvariant::dbvariant(const double value)
-    : m_value(value)
+    : m_value(value), m_type(dbvar_t::vt_float)
+{}
+
+dbvariant::dbvariant(const int16_t value)
+    : m_value(value), m_type(dbvar_t::vt_smallint)
 {}
 
 dbvariant::dbvariant(const int value)
-    : m_value(value)
+    : m_value(value), m_type(dbvar_t::vt_int)
 {}
 
 dbvariant::dbvariant(const int64_t value)
-    : m_value(value)
+    : m_value(value), m_type(dbvar_t::vt_bigint)
 {}
 
 dbvariant::dbvariant(const std::string& value)
-    : m_value(value)
+    : m_value(value), m_type(dbvar_t::vt_string)
 {}
 
 dbvariant::dbvariant(const char value)
-    : m_value(std::string(1, value))
+    : m_value(std::string(1, value)), m_type(dbvar_t::vt_string)
 {}
 
 dbvariant::dbvariant(const char* value)
-    : m_value(std::string(value))
+    : m_value(std::string(value)), m_type(dbvar_t::vt_string)
 {}
+
 
 void dbvariant::clear()
 {
@@ -78,7 +83,8 @@ bool dbvariant::as_bool() const
     {
         bool operator()(const bool v)    { return v; }
         bool operator()(const double v)  { throw bad_dbvariant_convertion(typeid(v), typeid(bool)); }
-        bool operator()(const int v)     { return v != 0; }
+        bool operator()(const int16_t v) { return v != 0; }
+        bool operator()(const int32_t v) { return v != 0; }
         bool operator()(const int64_t v) { return v != 0; }
         bool operator()(const std::string& v)
         {
@@ -100,9 +106,14 @@ const std::string& dbvariant::as_string() const
     return std::get<std::string>(m_value);
 }
 
-int dbvariant::as_int() const
+int32_t dbvariant::as_smallint() const
 {
-    return std::get<int>(m_value);
+    return std::get<int16_t>(m_value);
+}
+
+int32_t dbvariant::as_int() const
+{
+    return std::get<int32_t>(m_value);
 }
 
 int64_t dbvariant::as_bigint() const
@@ -113,6 +124,13 @@ int64_t dbvariant::as_bigint() const
 double dbvariant::as_float() const
 {
     return std::get<double>(m_value);
+}
+
+bool dbvariant::is_int_number() const
+{
+    return m_type == dbvar_t::vt_smallint
+            || m_type == dbvar_t::vt_int
+            || m_type == dbvar_t::vt_bigint;
 }
 
 bool dbvariant::is_string() const

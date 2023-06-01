@@ -4,6 +4,7 @@
  */
 
 #include "stdac/connection.hpp"
+#include "stdac/exceptions.hpp"
 #include "connection_strings.hpp"
 
 namespace stdac
@@ -57,6 +58,7 @@ void connection::rollback_transaction()
 
 void connection::open()
 {
+    throw not_implemented_exception();
 }
 
 void connection::close()

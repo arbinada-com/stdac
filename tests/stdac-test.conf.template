@@ -10,7 +10,7 @@ enabled = true
 conn_str_admin = Provider=postgresql;Server=localhost;UserName=postgres;Password=PassW0rd
 # User connection strings (mandatory)
 # Should have full rights to test database only
-conn_str_user = Provider=postgresql;Server=localhost;Database=stdac_test;Schema=public;UserName=stdac_test;Password=PassW0rd
+conn_str_user = Provider=postgresql;Server=localhost;Database=stdac_test;UserName=stdac_test;Password=PassW0rd
 
 [SQLServer]
 enabled = false

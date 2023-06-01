@@ -35,13 +35,37 @@ public:
 };
 
 
+enum class dbvar_t
+{
+    vt_null = 0
+    ,
+    vt_bool
+    ,
+    vt_float
+    ,
+    vt_smallint,
+    vt_int,
+    vt_bigint
+    ,
+    vt_string
+    ,
+    vt_object
+};
+
 class dbvariant
 {
-    typedef std::variant<std::monostate, std::string, int, int64_t, double, bool> value_t;
+    typedef std::variant<
+        std::monostate,
+        bool,
+        double,
+        int16_t, int32_t, int64_t,
+        std::string
+    > value_t;
 public:
     dbvariant();
     dbvariant(const bool value);
     dbvariant(const double value);
+    dbvariant(const int16_t value);
     dbvariant(const int value);
     dbvariant(const int64_t value);
     dbvariant(const std::string& value);
@@ -55,15 +79,19 @@ public:
     void clear();
     static dbvariant null();
     bool is_null() const;
+    dbvar_t type() const { return m_type; }
 public:
     bool as_bool() const;
-    int as_int() const;
+    int32_t as_smallint() const;
+    int32_t as_int() const;
     int64_t as_bigint() const;
     double as_float() const;
     const std::string& as_string() const;
+    bool is_int_number() const;
     bool is_string() const;
 private:
-    value_t m_value = std::monostate();
+    value_t m_value;
+    dbvar_t m_type;
 };
 
 }
