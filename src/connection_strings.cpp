@@ -3,7 +3,6 @@
  (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
 #include "connection_strings.hpp"
-#include <fmt/format.h>
 #include "stdac/exceptions.hpp"
 #include "utils/string_utils.hpp"
 
@@ -13,31 +12,36 @@ namespace stdac
 /*
  * connection_string_parser
  */
+connection_string_parser::rules_t connection_string_parser::m_rules = []
+{
+    rules_t rules;
+    // Connection properties
+    rules.emplace("CONNECTION TIMEOUT", [&](const std::string& value, connection_string_parser& cs){ cs.m_connect_timeout_sec = cs.parse_value_int(value); });
+    rules.emplace("DATABASE", [&](const std::string& value, connection_string_parser& cs){ cs.m_database = value; });
+    rules.emplace("PASSWORD", [&](const std::string& value, connection_string_parser& cs){ cs.m_password = value; });
+    rules.emplace("PROVIDER", [&](const std::string& value, connection_string_parser& cs){ cs.m_provider_type = provider_info::parse(value); });
+    rules.emplace("SERVER", [&](const std::string& value, connection_string_parser& cs){ cs.m_server_name = value; });
+    rules.emplace("PORT", [&](const std::string& value, connection_string_parser& cs){ cs.m_server_port = cs.parse_value_int(value); });
+    rules.emplace("USER", [&](const std::string& value, connection_string_parser& cs){ cs.m_user_name = value; });
+    // Pooling configuration
+    rules.emplace("MAX POOL SIZE", [&](const std::string& value, connection_string_parser& cs){ cs.m_max_pool_size = cs.parse_value_int(value); });
+    rules.emplace("MIN POOL SIZE", [&](const std::string& value, connection_string_parser& cs){ cs.m_min_pool_size = cs.parse_value_int(value); });
+    return rules;
+}();
+
+
 connection_string_parser::connection_string_parser(const std::string& cs)
     : m_raw_value(cs)
 {
     parse();
 }
 
-data_provider_t connection_string_parser::provider() const
-{
-    return m_provider;
-}
-
-const std::optional<int>& connection_string_parser::server_port() const
-{
-    return m_server_port;
-}
-
-const std::string& connection_string_parser::raw_value() const
-{
-    return m_raw_value;
-}
-
 void connection_string_parser::clear()
 {
     m_connect_timeout_sec.reset();
     m_server_port.reset();
+    m_max_pool_size.reset();
+    m_min_pool_size.reset();
 }
 
 void connection_string_parser::parse()
@@ -57,25 +61,14 @@ void connection_string_parser::parse()
         if (pos == m_raw_value.npos)
             pos = m_raw_value.size();
         std::string value = strutils::trim(m_raw_value.substr(lastpos + 1, pos - lastpos - 1));
-        if (strutils::equal_ci(name, "ConnectTimeout"))
-            m_connect_timeout_sec = parse_value_int(value);
-        else if (strutils::equal_ci(name, "Database"))
-            m_database = value;
-        else if (strutils::equal_ci(name, "Password"))
-            m_password = value;
-        else if (strutils::equal_ci(name, "Provider"))
-            m_provider = provider_info::parse(value);
-        else if (strutils::equal_ci(name, "Server"))
-            m_server = value;
-        else if (strutils::equal_ci(name, "ServerPort"))
-            m_server_port = parse_value_int(value);
-        else if (strutils::equal_ci(name, "UserName"))
-            m_user_name = value;
+        auto rule_it = m_rules.find(strutils::to_upper(name));
+        if (rule_it != m_rules.end())
+            rule_it->second(value, *this);
         else
-            throw stdac::invalid_connection_string_exception(m_raw_value, fmt::format("Unknown_parameter '{}'", name));
+            throw stdac::invalid_connection_string_exception(m_raw_value, "Unknown_parameter '{}'", name);
         lastpos = pos;
     }
-    if (m_provider == data_provider_t::unknown)
+    if (m_provider_type == data_provider_t::unknown)
         throw stdac::invalid_connection_string_exception(m_raw_value, "Unspecified data provider");
 }
 
@@ -87,7 +80,7 @@ int connection_string_parser::parse_value_int(const std::string& value)
     }
     catch(...)
     {
-        throw stdac::invalid_connection_string_exception(m_raw_value, fmt::format("Invalid parameter value '{}'", value));
+        throw stdac::invalid_connection_string_exception(m_raw_value, "Invalid parameter value '{}'", value);
     }
 }
 

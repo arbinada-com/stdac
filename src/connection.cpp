@@ -29,6 +29,12 @@ public:
         return m_cs.raw_value();
     }
 
+    void open()
+    {
+        m_cs.provider_type();
+        throw not_implemented_exception();
+    }
+
 };
 
 
@@ -58,7 +64,7 @@ void connection::rollback_transaction()
 
 void connection::open()
 {
-    throw not_implemented_exception();
+    m_impl->open();
 }
 
 void connection::close()

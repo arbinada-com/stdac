@@ -29,7 +29,11 @@ add_library(${STDAC_LIB_TARGET_NAME})
 target_sources(${STDAC_LIB_TARGET_NAME}
     PRIVATE
         src/connection.cpp
+        src/connection_pool.hpp
+        src/connection_pool.cpp
+        src/connection_strings.hpp
         src/connection_strings.cpp
+        src/data_providers.hpp
         src/data_providers.cpp
         src/exceptions.cpp
         src/variants.cpp

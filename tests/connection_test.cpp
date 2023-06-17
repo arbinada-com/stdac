@@ -39,10 +39,7 @@ protected:
     }
 };
 
-TEST_F(PostgreSQLConnectionTest, Open)
-{
-    TestOpen();
-}
+TEST_F(PostgreSQLConnectionTest, Open) { TestOpen(); }
 
 
 }

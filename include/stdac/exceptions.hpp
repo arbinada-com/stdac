@@ -42,6 +42,10 @@ class invalid_connection_string_exception : public stdac::exception
 public:
     explicit invalid_connection_string_exception(const std::string& conn_str);
     invalid_connection_string_exception(const std::string& conn_str, const std::string& msg);
+    template<typename ... Args>
+    invalid_connection_string_exception(const std::string& conn_str, const std::string& format, Args&& ... args)
+        : invalid_connection_string_exception(conn_str, fmt::format(fmt::runtime(format), std::forward<Args>(args)...))
+    {}
 };
 
 }

@@ -5,6 +5,7 @@
 #pragma once
 
 #include <string>
+#include <map>
 
 namespace stdac
 {
@@ -38,6 +39,9 @@ public:
 private:
     std::string     m_name;
     data_provider_t m_provider_type;
+private:
+    using rules_t = std::map<std::string, data_provider_t>;
+    static rules_t m_rules;
 };
 
 }
