@@ -5,7 +5,7 @@
 #include <gtest/gtest.h>
 #include "dac_fixture.hpp"
 #include "stdac/connection.hpp"
-#include "data_providers.hpp"
+#include "providers/data_provider_intf.hpp"
 #include "parsers/provider_type_parser.hpp"
 
 using namespace std;
@@ -22,6 +22,7 @@ protected:
         string conn_str = m_conf.get_value(provider_type_parser().to_name(m_data_provider_type), "conn_str_user").as_string();
         connection cn(conn_str);
         cn.open();
+        EXPECT_EQ(connection_state(cn.state()).to_string(), connection_state(connection_state_t::cs_open).to_string());
     }
 };
 

@@ -31,8 +31,7 @@ target_sources(${STDAC_LIB_TARGET_NAME}
         src/connection.cpp
         src/connection_pool.hpp
         src/connection_pool.cpp
-        src/data_providers.hpp
-        src/data_providers.cpp
+        src/connection_state.cpp
         src/exceptions.cpp
         src/variants.cpp
         src/common/common.hpp
@@ -44,6 +43,12 @@ target_sources(${STDAC_LIB_TARGET_NAME}
         src/parsers/numeric_parser.cpp
         src/parsers/provider_type_parser.hpp
         src/parsers/provider_type_parser.cpp
+        src/providers/data_provider_factory.hpp
+        src/providers/data_provider_factory.cpp
+        src/providers/data_provider_intf.hpp
+        src/providers/data_provider_intf.cpp
+        src/providers/postgres_data_provider.hpp
+        src/providers/postgres_data_provider.cpp
         src/utils/config_utils.hpp
         src/utils/config_utils.cpp
         src/utils/locale_utils.hpp
@@ -55,6 +60,7 @@ target_sources(${STDAC_LIB_TARGET_NAME}
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac.h
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/connection.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/connection_state.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/exceptions.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/variants.hpp
 )

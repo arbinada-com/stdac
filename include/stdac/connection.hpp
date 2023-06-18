@@ -6,6 +6,7 @@
 
 #include <string>
 #include <memory>
+#include "connection_state.hpp"
 
 namespace stdac
 {
@@ -29,6 +30,7 @@ public: // Methods
     void cancel();
 public: // Properties
     const std::string& connection_string() const;
+    connection_state_t state() const;
 private:
     class connection_impl;
     std::unique_ptr<connection_impl> m_impl;

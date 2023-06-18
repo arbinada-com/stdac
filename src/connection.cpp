@@ -7,6 +7,8 @@
 #include "stdac/exceptions.hpp"
 #include "common/connection_strings.hpp"
 #include "parsers/connection_string_parser.hpp"
+#include "providers/data_provider_intf.hpp"
+#include "providers/data_provider_factory.hpp"
 
 namespace stdac
 {
@@ -18,6 +20,7 @@ class connection::connection_impl
 {
 private:
     connection_string_data m_cs;
+    data_provider_sptr_t m_provider;
 
 public:
     connection_impl(const std::string& conn_str)
@@ -32,9 +35,19 @@ public:
         return m_cs.raw_value();
     }
 
+    connection_state_t state() const
+    {
+        return m_provider ? m_provider->connection_state() : connection_state_t::cs_closed;
+    }
+
+
+public:
     void open()
     {
-        throw not_implemented_exception();
+        if (!m_provider)
+            m_provider = data_provider_factory::create(m_cs);
+        if (m_provider->connection_state() == connection_state_t::cs_closed || m_provider->connection_state() == connection_state_t::cs_broken)
+            m_provider->open();
     }
 
 };
@@ -90,6 +103,11 @@ void connection::cancel()
 const std::string& connection::connection_string() const
 {
     return m_impl->connection_string();
+}
+
+connection_state_t connection::state() const
+{
+    return m_impl->state();
 }
 
 

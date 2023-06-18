@@ -4,7 +4,7 @@
  */
 #pragma once
 #include <gtest/gtest.h>
-#include "data_providers.hpp"
+#include "common/common.hpp"
 #include "utils/config_utils.hpp"
 
 namespace stdac::test

@@ -55,11 +55,11 @@ connection_string_data connection_string_parser::parse(const std::string& cs)
         if (rule_it != m_rules.end())
             rule_it->second(value, data);
         else
-            throw stdac::invalid_connection_string_exception(cs, "Unknown_parameter '{}'", name);
+            throw stdac::invalid_connection_string_exception("Unknown_parameter '{}'", name);
         lastpos = pos;
     }
     if (data.provider_type() == data_provider_t::unknown)
-        throw stdac::invalid_connection_string_exception(cs, "Unspecified data provider");
+        throw stdac::invalid_connection_string_exception("Unspecified data provider");
     return data;
 }
 

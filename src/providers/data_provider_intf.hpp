@@ -5,8 +5,9 @@
 #pragma once
 
 #include <string>
-#include <map>
-#include "common/common.hpp"
+#include <memory>
+#include "common/connection_strings.hpp"
+#include "stdac/connection_state.hpp"
 
 namespace stdac
 {
@@ -15,12 +16,20 @@ class data_provider
 {
 public:
     data_provider() = delete;
-//    explicit data_provider(const connection_string_parser& cs);
+    explicit data_provider(const connection_string_data& cs);
     data_provider(const data_provider&) = delete;
     data_provider(data_provider&&) = delete;
     data_provider& operator =(const data_provider&) = delete;
     data_provider& operator =(data_provider&&) = delete;
     virtual ~data_provider() {}
+public:
+    virtual void open() = 0;
+public:
+    virtual connection_state_t connection_state() const = 0;
+protected:
+    connection_string_data m_cs;
 };
+
+using data_provider_sptr_t = std::shared_ptr<data_provider>;
 
 }
