@@ -6,6 +6,7 @@
 #include "dac_fixture.hpp"
 #include "stdac/connection.hpp"
 #include "data_providers.hpp"
+#include "parsers/provider_type_parser.hpp"
 
 using namespace std;
 
@@ -18,8 +19,7 @@ class ConnectionFixture : public DacFixture
 protected:
     void TestOpen()
     {
-        provider_info pi(m_data_provider_type);
-        string conn_str = m_conf.get_value(pi.name(), "conn_str_user").as_string();
+        string conn_str = m_conf.get_value(provider_type_parser().to_name(m_data_provider_type), "conn_str_user").as_string();
         connection cn(conn_str);
         cn.open();
     }

@@ -5,7 +5,8 @@
 
 #include "stdac/connection.hpp"
 #include "stdac/exceptions.hpp"
-#include "connection_strings.hpp"
+#include "common/connection_strings.hpp"
+#include "parsers/connection_string_parser.hpp"
 
 namespace stdac
 {
@@ -16,12 +17,14 @@ namespace stdac
 class connection::connection_impl
 {
 private:
-    connection_string_parser m_cs;
+    connection_string_data m_cs;
 
 public:
     connection_impl(const std::string& conn_str)
-        : m_cs(conn_str)
-    {}
+    {
+        connection_string_parser cs_parser;
+        m_cs = cs_parser.parse(conn_str);
+    }
 
 public:
     const std::string& connection_string() const
@@ -31,7 +34,6 @@ public:
 
     void open()
     {
-        m_cs.provider_type();
         throw not_implemented_exception();
     }
 

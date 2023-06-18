@@ -4,6 +4,7 @@
  */
 #include "dac_fixture.hpp"
 #include <filesystem>
+#include "parsers/provider_type_parser.hpp"
 
 using namespace std;
 namespace fs = std::filesystem;
@@ -38,8 +39,7 @@ void DacFixture::TearDown()
 
 bool DacFixture::IsDBMSEnabled(const data_provider_t provider_type) const
 {
-    provider_info pi(provider_type);
-    return m_conf.get_value_default(pi.name(), "enabled", false).as_bool();
+    return m_conf.get_value_default(provider_type_parser().to_name(provider_type), "enabled", false).as_bool();
 }
 
 void DacFixture::CreateTestDatabase(data_provider_t provider_type)

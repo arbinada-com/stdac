@@ -3,7 +3,7 @@
  (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
 #include <gtest/gtest.h>
-#include "connection_strings.hpp"
+#include "parsers/connection_string_parser.hpp"
 
 using namespace std;
 
@@ -16,7 +16,7 @@ class ConnectionStringsTest : public testing::Test
 TEST_F(ConnectionStringsTest, Initializations_Common)
 {
     const string cs1 = "Provider=postgres; Server=my_host; Port=1234; Connection Timeout = 234";
-    stdac::connection_string_parser cs(cs1);
+    auto cs = connection_string_parser().parse(cs1);
     EXPECT_EQ(cs.provider_type(), data_provider_t::postgresql);
     EXPECT_EQ(cs.server_name(), "my_host");
     EXPECT_TRUE(cs.server_port().has_value());
@@ -27,7 +27,7 @@ TEST_F(ConnectionStringsTest, Initializations_Common)
 TEST_F(ConnectionStringsTest, Initializations_CommonPool)
 {
     const string cs1 = "Provider=postgres; Server=my_host; Max Pool Size=100; Min Pool Size = 10";
-    stdac::connection_string_parser cs(cs1);
+    auto cs = connection_string_parser().parse(cs1);
     EXPECT_EQ(cs.max_pool_size(), 100);
     EXPECT_EQ(cs.min_pool_size(), 10);
 }
@@ -35,8 +35,8 @@ TEST_F(ConnectionStringsTest, Initializations_CommonPool)
 TEST_F(ConnectionStringsTest, Initializations_MSSQL)
 {
 	const string cs1 = "Provider = mssql";
-	stdac::connection_string_parser cs(cs1);
-	EXPECT_EQ(cs.provider_type(), data_provider_t::sqlserver);
+    auto cs = connection_string_parser().parse(cs1);
+    EXPECT_EQ(cs.provider_type(), data_provider_t::sqlserver);
 	EXPECT_FALSE(cs.server_port().has_value());
 }
 

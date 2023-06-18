@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "utils/numeric_parser.hpp"
+#include "parsers/numeric_parser.hpp"
 
 namespace stdac::test {
 
@@ -42,7 +42,7 @@ protected:
 	bool m_sign_allowed = false;
 };
 
-TEST_F(NumericParserTest, ValidNumbers)
+TEST_F(NumericParserTest, ValidNumbers_NoSign)
 {
 	m_sign_allowed = false;
 	for (int i = 0; i < 2; i++) {
@@ -59,7 +59,11 @@ TEST_F(NumericParserTest, ValidNumbers)
 		Check("0.0e0", nt::nt_float);
 		m_sign_allowed = true;
 	}
-	m_sign_allowed = true;
+}
+
+TEST_F(NumericParserTest, ValidNumbers_WithSign)
+{
+    m_sign_allowed = true;
 	Check("-12345", nt::nt_integer);
 	Check("+12345", nt::nt_integer);
 	Check("-123.456", nt::nt_decimal);

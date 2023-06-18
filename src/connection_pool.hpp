@@ -14,6 +14,8 @@ class connection_pool
 {
 public:
     connection_pool();
+public:
+
 };
 
 }

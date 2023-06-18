@@ -31,18 +31,23 @@ target_sources(${STDAC_LIB_TARGET_NAME}
         src/connection.cpp
         src/connection_pool.hpp
         src/connection_pool.cpp
-        src/connection_strings.hpp
-        src/connection_strings.cpp
         src/data_providers.hpp
         src/data_providers.cpp
         src/exceptions.cpp
         src/variants.cpp
+        src/common/common.hpp
+        src/common/connection_strings.hpp
+        src/common/connection_strings.cpp
+        src/parsers/connection_string_parser.hpp
+        src/parsers/connection_string_parser.cpp
+        src/parsers/numeric_parser.hpp
+        src/parsers/numeric_parser.cpp
+        src/parsers/provider_type_parser.hpp
+        src/parsers/provider_type_parser.cpp
         src/utils/config_utils.hpp
         src/utils/config_utils.cpp
         src/utils/locale_utils.hpp
         src/utils/locale_utils.cpp
-        src/utils/numeric_parser.hpp
-        src/utils/numeric_parser.cpp
         src/utils/string_utils.hpp
         src/utils/string_utils.cpp
         src/utils/test_utils.hpp
@@ -55,6 +60,8 @@ target_sources(${STDAC_LIB_TARGET_NAME}
 )
 
 target_include_directories(${STDAC_LIB_TARGET_NAME}
+    PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:include>
@@ -74,14 +81,14 @@ target_sources(${STDAC_TEST_TARGET_NAME}
         tests/main.cpp
         tests/dac_fixture.hpp
         tests/dac_fixture.cpp
-        tests/connection_string_test.cpp
         tests/connection_test.cpp
-        tests/data_providers_test.cpp
         tests/variants_test.cpp
+        tests/parsers/connection_string_parser_test.cpp
+        tests/parsers/numeric_parser_test.cpp
+        tests/parsers/provider_type_parser_test.cpp
         tests/utils/config_utils_test.cpp
         tests/utils/locale_utils_test.hpp
         tests/utils/locale_utils_test.cpp
-        tests/utils/numeric_parser_test.cpp
         tests/utils/string_utils_test.cpp
 )
 
