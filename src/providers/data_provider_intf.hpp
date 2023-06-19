@@ -24,9 +24,12 @@ public:
     virtual ~data_provider() {}
 public:
     virtual void open() = 0;
+    virtual void close() = 0;
 public:
     virtual connection_state_t connection_state() const = 0;
+    bool is_open() const;
 protected:
+    connection_state_t     m_connection_state = connection_state_t::cs_closed;
     connection_string_data m_cs;
 };
 

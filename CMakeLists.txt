@@ -112,6 +112,7 @@ target_link_directories(${STDAC_TEST_TARGET_NAME}
 target_link_libraries(${STDAC_TEST_TARGET_NAME}
     PRIVATE
         ${STDAC_LIB_TARGET_NAME}
+        pq
         gtest
         fmt
 )

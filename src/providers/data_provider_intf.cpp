@@ -11,4 +11,9 @@ data_provider::data_provider(const connection_string_data& cs)
     : m_cs(cs)
 {}
 
+bool data_provider::is_open() const
+{
+    return (m_connection_state != connection_state_t::cs_closed && m_connection_state != connection_state_t::cs_broken);
+}
+
 }

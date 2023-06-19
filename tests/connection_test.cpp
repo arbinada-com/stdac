@@ -23,6 +23,8 @@ protected:
         connection cn(conn_str);
         cn.open();
         EXPECT_EQ(connection_state(cn.state()).to_string(), connection_state(connection_state_t::cs_open).to_string());
+        cn.close();
+        EXPECT_EQ(connection_state(cn.state()).to_string(), connection_state(connection_state_t::cs_closed).to_string());
     }
 };
 
