@@ -19,7 +19,7 @@ bad_dbvariant_access::bad_dbvariant_access(const std::string& message)
  * bad_dbvariant_convertion
  */
 bad_dbvariant_convertion::bad_dbvariant_convertion(const std::type_info& from_type, const std::type_info& to_type)
-    : bad_dbvariant_access("Invalid convertion from type {} to {}", from_type.name(), to_type.name())
+    : bad_dbvariant_access(strutils::format("Invalid convertion from type {} to {}", from_type.name(), to_type.name()))
 {}
 
 /*

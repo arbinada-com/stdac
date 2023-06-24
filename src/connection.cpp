@@ -50,6 +50,17 @@ public:
             m_provider->open();
     }
 
+    void close()
+    {
+        if (m_provider)
+            m_provider->close();
+    }
+
+    void execute(const std::string& cmd_text)
+    {
+        throw not_implemented_exception();
+    }
+
 };
 
 
@@ -84,14 +95,16 @@ void connection::open()
 
 void connection::close()
 {
+    m_impl->close();
 }
 
 void connection::open_schema()
 {
 }
 
-void connection::execute()
+void connection::execute(const std::string& cmd_text)
 {
+    m_impl->execute(cmd_text);
 }
 
 void connection::cancel()

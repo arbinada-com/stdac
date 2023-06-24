@@ -8,7 +8,6 @@
 #include <cstdint>
 #include <exception>
 #include <typeinfo>
-#include <fmt/format.h>
 
 namespace stdac
 {
@@ -17,10 +16,6 @@ class bad_dbvariant_access : public std::bad_variant_access
 {
 public:
     bad_dbvariant_access(const std::string& message);
-    template<typename... Args>
-    bad_dbvariant_access(const std::string& format, Args&& ... args)
-        : bad_dbvariant_access(fmt::format(fmt::runtime(format), std::forward<Args>(args)...))
-    {}
 public:
     const std::string& message() const { return m_message; }
     const char* what() const noexcept override { return m_message.c_str(); }

@@ -110,7 +110,7 @@ std::string config_store::to_key(const std::string& name)
  * config_store_exception
  */
 config_store_exception::config_store_exception(const std::string& msg_fmt, const config_item_name& name)
-    : stdac::exception(msg_fmt, name.full_name())
+    : stdac::exception(strutils::format(msg_fmt, name.full_name()))
 {}
 
 
@@ -146,7 +146,7 @@ void config_reader::read_stream(std::istream& src)
         {
             std::string key = strutils::rtrim(line.substr(0, pos));
             if (key.empty())
-                throw stdac::exception("Parameter name is empty. Line: {}", line_num);
+                throw stdac::exception(strutils::format("Parameter name is empty. Line: {}", line_num));
             config_item_name name(section_name, key);
             std::string s = strutils::ltrim(line.substr(pos + 1));
             if (s.size() > 0)
@@ -191,7 +191,7 @@ void config_reader::read_file(const std::string& filename)
 {
     std::ifstream src(filename);
     if (!src.is_open())
-        throw stdac::exception("Unable to open file: {}", filename);
+        throw stdac::exception(strutils::format("Unable to open file: {}", filename));
     read_stream(src);
 }
 

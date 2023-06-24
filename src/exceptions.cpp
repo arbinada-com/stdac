@@ -1,4 +1,5 @@
 #include "stdac/exceptions.hpp"
+#include "utils/string_utils.hpp"
 
 namespace stdac
 {
@@ -15,7 +16,7 @@ exception::exception(const std::string& msg)
  */
 
 invalid_connection_string_exception::invalid_connection_string_exception(const std::string& msg)
-    : stdac::exception("Invalid connection string: {}", msg)
+    : stdac::exception(strutils::format("Invalid connection string: {}", msg))
 {}
 
 

@@ -12,8 +12,9 @@ namespace stdac
 class postgres_helper
 {
 public:
-    static constexpr int DEFAULT_PORT = 5432;
-    static constexpr int DEFAULT_CONNECT_TIMEOUT_SEC = 30;
+    static const int DEFAULT_PORT = 5432;
+    static const int DEFAULT_CONNECT_TIMEOUT_SEC = 30;
+    inline static const std::string DEFAULT_DATABASE_NAME = "postgres";
 public:
     static std::string to_conn_str(const connection_string_data& cs)
     {
@@ -21,7 +22,7 @@ public:
         std::stringstream result;
         result << "host=" << cs.server_name()
                << " port=" << (cs.server_port().has_value() ? cs.server_port().value() : DEFAULT_PORT)
-               << " dbname=" << cs.database()
+               << " dbname=" << (cs.database().empty() ? postgres_helper::DEFAULT_DATABASE_NAME : cs.database())
                << " user=" << cs.user_name()
                << " password=" + cs.password()
                << " connect_timeout=" << (cs.connect_timeout_sec().has_value() ? cs.connect_timeout_sec().value() : DEFAULT_CONNECT_TIMEOUT_SEC)

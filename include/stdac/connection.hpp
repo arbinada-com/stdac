@@ -26,7 +26,7 @@ public: // Methods
     void close();
     void open_schema();
     // Statement control
-    void execute();
+    void execute(const std::string& cmd_text);
     void cancel();
 public: // Properties
     const std::string& connection_string() const;

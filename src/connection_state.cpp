@@ -3,7 +3,7 @@
  (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
 #include "stdac/connection_state.hpp"
-#include <fmt/format.h>
+#include "utils/string_utils.hpp"
 
 
 namespace stdac
@@ -46,7 +46,7 @@ std::string connection_state::name() const
 
 std::string connection_state::to_string() const
 {
-    return fmt::format("{} ({})", name(), static_cast<int>(m_value));
+    return strutils::format("{} ({})", name(), static_cast<int>(m_value));
 }
 
 

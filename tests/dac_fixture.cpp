@@ -5,12 +5,39 @@
 #include "dac_fixture.hpp"
 #include <filesystem>
 #include "parsers/provider_type_parser.hpp"
+#include "stdac/connection.hpp"
+#include "common/connection_strings.hpp"
+#include "parsers/connection_string_parser.hpp"
+#include "utils/string_utils.hpp"
 
 using namespace std;
 namespace fs = std::filesystem;
 
 namespace stdac::test
 {
+
+/*
+ * DacFixture
+ */
+string DacFixture::GetConnStrAdmin(const config_store& conf, data_provider_t provider_type)
+{
+    return conf.get_value(provider_type_parser::to_name(provider_type), "conn_str_admin").as_string();
+}
+
+string DacFixture::GetConnStrAdmin()
+{
+    return GetConnStrAdmin(m_conf, m_data_provider_type);
+}
+
+string DacFixture::GetConnStrUser(const config_store& conf, data_provider_t provider_type)
+{
+    return conf.get_value(provider_type_parser::to_name(provider_type), "conn_str_user").as_string();
+}
+
+string DacFixture::GetConnStrUser()
+{
+    return GetConnStrUser(m_conf, m_data_provider_type);
+}
 
 void DacFixture::SetUp()
 {
@@ -39,12 +66,23 @@ void DacFixture::TearDown()
 
 bool DacFixture::IsDBMSEnabled(const data_provider_t provider_type) const
 {
-    return m_conf.get_value_default(provider_type_parser().to_name(provider_type), "enabled", false).as_bool();
+    return m_conf.get_value_default(provider_type_parser::to_name(provider_type), "enabled", false).as_bool();
 }
 
 void DacFixture::CreateTestDatabase(data_provider_t provider_type)
 {
-
+    std::unique_ptr<TestDatabaseBuilder> builder;
+    switch (provider_type)
+    {
+    case data_provider_t::postgresql:
+        builder = std::make_unique<TestDatabaseBuilderPostgres>(m_conf, provider_type);
+        break;
+    default:
+        FAIL() << "Unsupported provider type: "
+               << provider_type_parser::to_name(provider_type)
+               << "(" << int(provider_type) << ")";
+    }
+    builder->build();
 }
 
 void DacFixture::LoadConfig()
@@ -54,6 +92,28 @@ void DacFixture::LoadConfig()
     m_conf.clear();
     config_reader reader(m_conf);
     reader.read_file(config_file_name);
+}
+
+/*
+ * Test database builders
+ */
+
+TestDatabaseBuilder::TestDatabaseBuilder(const config_store& conf, data_provider_t provider_type)
+    : m_conf(conf),
+      m_provider_type(provider_type)
+{}
+
+/*
+ * TestDatabaseBuilderPostgres
+ */
+void TestDatabaseBuilderPostgres::build()
+{
+    connection cn(DacFixture::GetConnStrAdmin(m_conf, m_provider_type));
+    connection_string_data cs_user = connection_string_parser().parse(DacFixture::GetConnStrUser(m_conf, m_provider_type));
+    ASSERT_FALSE(cs_user.database().empty()) << "Test database not specified";
+    cn.execute(strutils::format("DROP DATABASE IF EXISTS {}", cs_user.database()));
+    cn.execute(strutils::format("DROP ROLE IF EXISTS {}", cs_user.user_name()));
+    cn.execute(strutils::format("CREATE ROLE {} LOGIN PASSWORD '{}'", cs_user.user_name(), cs_user.password()));
 }
 
 }

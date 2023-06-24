@@ -12,6 +12,11 @@ namespace stdac::test
 
 class DacFixture : public testing::Test
 {
+public:
+    static std::string GetConnStrAdmin(const config_store& conf, data_provider_t provider_type);
+    std::string GetConnStrAdmin();
+    static std::string GetConnStrUser(const config_store& conf, data_provider_t provider_type);
+    std::string GetConnStrUser();
 protected:
     void SetUp() override;
     void TearDown() override;
@@ -24,6 +29,28 @@ protected:
     data_provider_t m_data_provider_type        = data_provider_t::unknown;
     bool            m_rebuild_database_required = true;
     config_store    m_conf;
+};
+
+
+class TestDatabaseBuilder
+{
+public:
+    TestDatabaseBuilder(const config_store& conf, data_provider_t provider_type);
+public:
+    virtual void build() = 0;
+protected:
+    const config_store& m_conf;
+    data_provider_t     m_provider_type = data_provider_t::unknown;
+};
+
+class TestDatabaseBuilderPostgres : public TestDatabaseBuilder
+{
+public:
+    TestDatabaseBuilderPostgres(const config_store& conf, data_provider_t provider_type)
+        : TestDatabaseBuilder(conf, provider_type)
+    {}
+public:
+    void build() override;
 };
 
 }

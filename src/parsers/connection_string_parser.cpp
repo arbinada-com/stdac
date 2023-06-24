@@ -20,7 +20,7 @@ connection_string_parser::rules_t connection_string_parser::m_rules = []
     rules.emplace("CONNECTION TIMEOUT", [&](const std::string& value, connection_string_data& data){ data.m_connect_timeout_sec = parse_value_int(value); });
     rules.emplace("DATABASE", [&](const std::string& value, connection_string_data& data){ data.m_database = value; });
     rules.emplace("PASSWORD", [&](const std::string& value, connection_string_data& data){ data.m_password = value; });
-    rules.emplace("PROVIDER", [&](const std::string& value, connection_string_data& data){ data.m_provider_type = provider_type_parser().parse(value); });
+    rules.emplace("PROVIDER", [&](const std::string& value, connection_string_data& data){ data.m_provider_type = provider_type_parser::parse(value); });
     rules.emplace("SERVER", [&](const std::string& value, connection_string_data& data){ data.m_server_name = value; });
     rules.emplace("PORT", [&](const std::string& value, connection_string_data& data){ data.m_server_port = parse_value_int(value); });
     rules.emplace("USER", [&](const std::string& value, connection_string_data& data){ data.m_user_name = value; });
@@ -55,7 +55,7 @@ connection_string_data connection_string_parser::parse(const std::string& cs)
         if (rule_it != m_rules.end())
             rule_it->second(value, data);
         else
-            throw stdac::invalid_connection_string_exception("Unknown_parameter '{}'", name);
+            throw stdac::invalid_connection_string_exception(strutils::format("Unknown_parameter '{}'", name));
         lastpos = pos;
     }
     if (data.provider_type() == data_provider_t::unknown)
@@ -71,7 +71,7 @@ int connection_string_parser::parse_value_int(const std::string& value)
     }
     catch(...)
     {
-        throw stdac::invalid_connection_string_exception("Invalid parameter value '{}'", value);
+        throw stdac::invalid_connection_string_exception(strutils::format("Invalid parameter value '{}'", value));
     }
 }
 
