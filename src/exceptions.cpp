@@ -14,10 +14,23 @@ exception::exception(const std::string& msg)
 /*
  * invalid_connection_string_exception
  */
-
 invalid_connection_string_exception::invalid_connection_string_exception(const std::string& msg)
     : stdac::exception(strutils::format("Invalid connection string: {}", msg))
 {}
 
+/*
+ * connection_not_open_exception
+ */
+connection_not_open_exception::connection_not_open_exception()
+    : stdac::exception("Connection is not open")
+{}
+
+/*
+ * database_exception
+ */
+database_exception::database_exception(const std::string& msg, const int native_error)
+    : stdac::exception(strutils::format("Error: {}\nNative error: {}", msg, native_error)),
+      m_native_error(native_error)
+{}
 
 }

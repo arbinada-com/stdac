@@ -19,9 +19,10 @@ public:
 public: // data_provider interface
     void open() override;
     void close() override;
+    void execute(const std::string& cmd_text) override;
     connection_state_t connection_state() const override;
 private:
-    PGconn* m_connection;
+    PGconn* m_connection = nullptr;
 };
 
 }

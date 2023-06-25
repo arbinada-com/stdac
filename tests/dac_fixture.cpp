@@ -111,6 +111,7 @@ void TestDatabaseBuilderPostgres::build()
     connection cn(DacFixture::GetConnStrAdmin(m_conf, m_provider_type));
     connection_string_data cs_user = connection_string_parser().parse(DacFixture::GetConnStrUser(m_conf, m_provider_type));
     ASSERT_FALSE(cs_user.database().empty()) << "Test database not specified";
+    cn.open();
     cn.execute(strutils::format("DROP DATABASE IF EXISTS {}", cs_user.database()));
     cn.execute(strutils::format("DROP ROLE IF EXISTS {}", cs_user.user_name()));
     cn.execute(strutils::format("CREATE ROLE {} LOGIN PASSWORD '{}'", cs_user.user_name(), cs_user.password()));

@@ -35,6 +35,17 @@ public:
         return m_cs.raw_value();
     }
 
+    bool is_open()
+    {
+        return m_provider
+                &&
+                (
+                    m_provider->connection_state() == connection_state_t::cs_closed
+                    ||
+                    m_provider->connection_state() == connection_state_t::cs_broken
+                );
+    }
+
     connection_state_t state() const
     {
         return m_provider ? m_provider->connection_state() : connection_state_t::cs_closed;
@@ -46,19 +57,21 @@ public:
     {
         if (!m_provider)
             m_provider = data_provider_factory::create(m_cs);
-        if (m_provider->connection_state() == connection_state_t::cs_closed || m_provider->connection_state() == connection_state_t::cs_broken)
+        if (!is_open())
             m_provider->open();
     }
 
     void close()
     {
-        if (m_provider)
+        if (is_open())
             m_provider->close();
     }
 
     void execute(const std::string& cmd_text)
     {
-        throw not_implemented_exception();
+        if (!is_open())
+            throw connection_not_open_exception();
+        m_provider->execute(cmd_text);
     }
 
 };

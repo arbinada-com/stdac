@@ -38,4 +38,21 @@ public:
     explicit invalid_connection_string_exception(const std::string& msg);
 };
 
+
+class connection_not_open_exception : public stdac::exception
+{
+public:
+    connection_not_open_exception();
+};
+
+
+class database_exception : public stdac::exception
+{
+public:
+    database_exception(const std::string& msg, const int native_error = 0);
+public:
+protected:
+    int m_native_error;
+};
+
 }
