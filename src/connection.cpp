@@ -35,15 +35,17 @@ public:
         return m_cs.raw_value();
     }
 
-    bool is_open()
+    bool is_closed() const
     {
-        return m_provider
-                &&
-                (
-                    m_provider->connection_state() == connection_state_t::cs_closed
-                    ||
-                    m_provider->connection_state() == connection_state_t::cs_broken
-                );
+        return !m_provider
+                || m_provider->connection_state() == connection_state_t::cs_closed
+                || m_provider->connection_state() == connection_state_t::cs_broken
+                ;
+    }
+
+    bool is_open() const
+    {
+        return !is_closed();
     }
 
     connection_state_t state() const

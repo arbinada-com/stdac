@@ -37,6 +37,7 @@ target_sources(${STDAC_LIB_TARGET_NAME}
         src/common/common.hpp
         src/common/connection_strings.hpp
         src/common/connection_strings.cpp
+        src/common/metadata.cpp
         src/parsers/connection_string_parser.hpp
         src/parsers/connection_string_parser.cpp
         src/parsers/numeric_parser.hpp
@@ -62,6 +63,7 @@ target_sources(${STDAC_LIB_TARGET_NAME}
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/connection.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/connection_state.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/exceptions.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/metadata.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/variants.hpp
 )
 

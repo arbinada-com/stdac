@@ -10,6 +10,16 @@
 namespace stdac::test
 {
 
+class NameGenerator
+{
+public:
+    std::string GetUniqueName(const std::string& format) const;
+    std::string GetUniqueTableName() const;
+private:
+    static std::atomic<int> m_counter;
+};
+
+
 class DacFixture : public testing::Test
 {
 public:
@@ -21,6 +31,7 @@ protected:
     void SetUp() override;
     void TearDown() override;
 protected:
+    void DataWillBeChanged();
     bool IsDBMSEnabled(const data_provider_t provider_type) const;
 private:
     void CreateTestDatabase(data_provider_t provider_type);
@@ -29,6 +40,7 @@ protected:
     data_provider_t m_data_provider_type        = data_provider_t::unknown;
     bool            m_rebuild_database_required = true;
     config_store    m_conf;
+    NameGenerator   m_name_gen;
 };
 
 

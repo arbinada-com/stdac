@@ -7,6 +7,7 @@
 #include "stdac/connection.hpp"
 #include "providers/data_provider_intf.hpp"
 #include "parsers/provider_type_parser.hpp"
+#include "utils/string_utils.hpp"
 
 using namespace std;
 
@@ -19,15 +20,22 @@ class ConnectionFixture : public DacFixture
 protected:
     void TestOpen(bool as_admin)
     {
-        string conn_str = as_admin ?
-            m_conf.get_value(provider_type_parser::to_name(m_data_provider_type), "conn_str_admin").as_string()
-            :
-            m_conf.get_value(provider_type_parser::to_name(m_data_provider_type), "conn_str_user").as_string();
+        string conn_str = as_admin ? GetConnStrAdmin() : GetConnStrUser();
         connection cn(conn_str);
         cn.open();
         EXPECT_EQ(connection_state(cn.state()).to_string(), connection_state(connection_state_t::cs_open).to_string());
         cn.close();
         EXPECT_EQ(connection_state(cn.state()).to_string(), connection_state(connection_state_t::cs_closed).to_string());
+    }
+
+    void TestExec()
+    {
+        DataWillBeChanged();
+        connection cn(GetConnStrUser());
+        cn.open();
+        string table_name = m_name_gen.GetUniqueTableName();
+        string sql = strutils::format("CREATE TABLE {} (id int NOT NULL)", table_name);
+        cn.execute(sql);
     }
 };
 
@@ -47,6 +55,7 @@ protected:
 
 TEST_F(PostgreSQLConnectionTest, OpenAsAdmin) { TestOpen(true); }
 TEST_F(PostgreSQLConnectionTest, OpenAsUser) { TestOpen(false); }
+TEST_F(PostgreSQLConnectionTest, Exec) { TestExec(); }
 
 
 }

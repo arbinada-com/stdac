@@ -17,6 +17,22 @@ namespace stdac::test
 {
 
 /*
+ * NameGenerator
+ */
+std::atomic<int> NameGenerator::m_counter = 1;
+
+std::string NameGenerator::GetUniqueName(const std::string& format) const
+{
+    return strutils::format(format, m_counter++);
+}
+
+std::string NameGenerator::GetUniqueTableName() const
+{
+    return GetUniqueName("tbl_{}");
+}
+
+
+/*
  * DacFixture
  */
 string DacFixture::GetConnStrAdmin(const config_store& conf, data_provider_t provider_type)
@@ -62,6 +78,11 @@ void DacFixture::SetUp()
 void DacFixture::TearDown()
 {
 
+}
+
+void DacFixture::DataWillBeChanged()
+{
+    m_rebuild_database_required = true;
 }
 
 bool DacFixture::IsDBMSEnabled(const data_provider_t provider_type) const
@@ -115,6 +136,7 @@ void TestDatabaseBuilderPostgres::build()
     cn.execute(strutils::format("DROP DATABASE IF EXISTS {}", cs_user.database()));
     cn.execute(strutils::format("DROP ROLE IF EXISTS {}", cs_user.user_name()));
     cn.execute(strutils::format("CREATE ROLE {} LOGIN PASSWORD '{}'", cs_user.user_name(), cs_user.password()));
+    cn.execute(strutils::format("CREATE DATABASE {} WITH OWNER = {}", cs_user.database(), cs_user.user_name()));
 }
 
 }
