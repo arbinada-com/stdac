@@ -32,6 +32,7 @@ target_sources(${STDAC_LIB_TARGET_NAME}
         src/connection_pool.hpp
         src/connection_pool.cpp
         src/connection_state.cpp
+        src/dataset.cpp
         src/exceptions.cpp
         src/variants.cpp
         src/common/common.hpp
@@ -62,6 +63,7 @@ target_sources(${STDAC_LIB_TARGET_NAME}
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac.h
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/connection.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/connection_state.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/dataset.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/exceptions.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/metadata.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/variants.hpp
@@ -87,9 +89,10 @@ add_executable(${STDAC_TEST_TARGET_NAME})
 target_sources(${STDAC_TEST_TARGET_NAME}
     PRIVATE
         tests/main.cpp
+        tests/connection_test.cpp
         tests/dac_fixture.hpp
         tests/dac_fixture.cpp
-        tests/connection_test.cpp
+        tests/dataset_test.cpp
         tests/variants_test.cpp
         tests/parsers/connection_string_parser_test.cpp
         tests/parsers/numeric_parser_test.cpp

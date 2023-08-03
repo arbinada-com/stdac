@@ -16,13 +16,25 @@ class VariantTest : public testing::Test
 
 };
 
-TEST(VariantTest, SwitchValueTypes)
+TEST_F(VariantTest, SwitchValueTypes)
 {
     dbvariant v1 = true;
-
+    dbvariant v2 = 123;
+    EXPECT_EQ(v1.type(), dbvar_t::vt_bool);
+    auto v2_type = v2.type();
+    EXPECT_EQ(v2.type(), dbvar_t::vt_int);
+    v1 = v2;
+    EXPECT_EQ(v1.type(), v2_type);
 }
 
-TEST(VariantTest, Bool)
+TEST_F(VariantTest, Null)
+{
+    dbvariant v1;
+    EXPECT_TRUE(v1.is_null());
+    EXPECT_TRUE(v1 == dbvariant::null());
+}
+
+TEST_F(VariantTest, Bool)
 {
     dbvariant v1 = true, v2 = false;
     EXPECT_EQ(v1.type(), dbvar_t::vt_bool);
@@ -50,7 +62,7 @@ TEST(VariantTest, Bool)
     EXPECT_THROW(v1.as_bool(), bad_dbvariant_convertion);
 }
 
-TEST(VariantTest, SmallInt)
+TEST_F(VariantTest, SmallInt)
 {
     dbvariant v = std::numeric_limits<int16_t>::max();
     EXPECT_EQ(v.type(), dbvar_t::vt_smallint);
@@ -78,7 +90,7 @@ TEST(VariantTest, SmallInt)
     EXPECT_EQ(-12345, v.as_smallint());
 }
 
-TEST(VariantTest, Integer)
+TEST_F(VariantTest, Integer)
 {
     dbvariant v = std::numeric_limits<int32_t>::max();
     EXPECT_EQ(v.type(), dbvar_t::vt_int);
@@ -106,7 +118,7 @@ TEST(VariantTest, Integer)
     EXPECT_EQ(-12345, v.as_int());
 }
 
-TEST(VariantTest, BigInt)
+TEST_F(VariantTest, BigInt)
 {
     dbvariant v = std::numeric_limits<int64_t>::max();
     EXPECT_EQ(v.type(), dbvar_t::vt_bigint);

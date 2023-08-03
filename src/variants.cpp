@@ -74,7 +74,7 @@ dbvariant dbvariant::null()
 
 bool dbvariant::is_null() const
 {
-    return (std::get_if<std::monostate>(&m_value) == nullptr);
+    return (std::get_if<std::monostate>(&m_value) != nullptr);
 }
 
 bool dbvariant::as_bool() const
@@ -138,5 +138,11 @@ bool dbvariant::is_string() const
     return std::holds_alternative<std::string>(m_value);
 }
 
+//
+// Operators
+bool operator ==(const dbvariant& v1, const dbvariant& v2)
+{
+    return false;
+}
 
 }

@@ -58,6 +58,11 @@ class dbvariant
     > value_t;
 public:
     dbvariant();
+    dbvariant(const dbvariant&) = default;
+    dbvariant& operator =(const dbvariant&) = default;
+    dbvariant(dbvariant&&) = default;
+    dbvariant& operator =(dbvariant&&) = default;
+    //
     dbvariant(const bool value);
     dbvariant(const double value);
     dbvariant(const int16_t value);
@@ -66,10 +71,17 @@ public:
     dbvariant(const std::string& value);
     dbvariant(const char value);
     dbvariant(const char* value);
-    dbvariant(const dbvariant&) = default;
-    dbvariant& operator =(const dbvariant&) = default;
-    dbvariant(dbvariant&&) = default;
-    dbvariant& operator =(dbvariant&&) = default;
+public:
+    // cast operators
+    operator bool() const { return as_bool(); }
+    operator double() const { return as_float(); }
+    operator int() const { return as_int(); }
+    operator int64_t() const { return as_bigint(); }
+    operator std::string() const { return as_string(); }
+public:
+    // Operations
+    // variant
+    friend bool operator ==(const dbvariant& v1, const dbvariant& v2);
 public:
     void clear();
     static dbvariant null();
