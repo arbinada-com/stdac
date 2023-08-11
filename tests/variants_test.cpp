@@ -31,7 +31,12 @@ TEST_F(VariantTest, Null)
 {
     dbvariant v1;
     EXPECT_TRUE(v1.is_null());
-    EXPECT_TRUE(v1 == dbvariant::null());
+    EXPECT_TRUE(v1 == dbnull());
+//    EXPECT_TRUE(v1 != 0);
+    dbvariant v2;
+    EXPECT_TRUE(v2.is_null());
+    EXPECT_TRUE(v2 == dbnull());
+    EXPECT_TRUE(v1 == v2);
 }
 
 TEST_F(VariantTest, Bool)

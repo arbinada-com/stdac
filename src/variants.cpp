@@ -23,6 +23,13 @@ bad_dbvariant_convertion::bad_dbvariant_convertion(const std::type_info& from_ty
 {}
 
 /*
+ * bad_dbvariant_comparison
+ */
+bad_dbvariant_comparison::bad_dbvariant_comparison(const std::type_info& type1, const std::type_info& type2)
+    : bad_dbvariant_access(strutils::format("Invalid comparison between values of type {} with {}", type1.name(), type2.name()))
+{}
+
+/*
  * dbvariant
  */
 dbvariant::dbvariant()
@@ -106,7 +113,7 @@ const std::string& dbvariant::as_string() const
     return std::get<std::string>(m_value);
 }
 
-int32_t dbvariant::as_smallint() const
+int16_t dbvariant::as_smallint() const
 {
     return std::get<int16_t>(m_value);
 }
@@ -142,7 +149,73 @@ bool dbvariant::is_string() const
 // Operators
 bool operator ==(const dbvariant& v1, const dbvariant& v2)
 {
-    return false;
+    struct compare_eq_visitor
+    {
+        bool operator()(const std::monostate&, const std::monostate&) { return true; }
+        bool operator()(const std::monostate&, const bool&)           { return false; }
+        bool operator()(const std::monostate&, const double&)         { return false; }
+        bool operator()(const std::monostate&, const int16_t&)        { return false; }
+        bool operator()(const std::monostate&, const int32_t&)        { return false; }
+        bool operator()(const std::monostate&, const int64_t&)        { return false; }
+        bool operator()(const std::monostate&, const std::string&)    { return false; }
+        bool operator()(const bool, const std::monostate&)            { return false; }
+        bool operator()(const double, const std::monostate&)          { return false; }
+        bool operator()(const int16_t, const std::monostate&)         { return false; }
+        bool operator()(const int32_t, const std::monostate&)         { return false; }
+        bool operator()(const int64_t, const std::monostate&)         { return false; }
+        bool operator()(const std::string&, const std::monostate&)    { return false; }
+        //
+        bool operator()(const bool v1, const bool v2)         { return v1 == v2; }
+        bool operator()(const bool, const double)             { throw bad_dbvariant_comparison(typeid(bool), typeid(double)); }
+        bool operator()(const bool v1, const int16_t v2)      { return v1 == v2; }
+        bool operator()(const bool v1, const int32_t v2)      { return v1 == v2; }
+        bool operator()(const bool v1, const int64_t v2)      { return v1 == v2; }
+        bool operator()(const bool, const std::string&)       { throw bad_dbvariant_comparison(typeid(bool), typeid(std::string)); }
+        bool operator()(const double v1, const bool v2)       { return operator()(v2, v1); }
+        bool operator()(const int16_t v1, const bool v2)      { return v1 == v2; }
+        bool operator()(const int32_t v1, const bool v2)      { return v1 == v2; }
+        bool operator()(const int64_t v1, const bool v2)      { return v1 == v2; }
+        bool operator()(const std::string& v1, const bool v2) { return operator()(v2, v1); }
+        //
+        bool operator()(const double v1, const double v2)       { return v1 == v2; }
+        bool operator()(const double v1, const int16_t v2)      { return v1 == v2; }
+        bool operator()(const double v1, const int32_t v2)      { return v1 == v2; }
+        bool operator()(const double v1, const int64_t v2)      { return v1 == v2; }
+        bool operator()(const double, const std::string&)       { throw bad_dbvariant_comparison(typeid(double), typeid(std::string)); }
+        bool operator()(const int16_t v1, const double v2)      { return v1 == v2; }
+        bool operator()(const int32_t v1, const double v2)      { return v1 == v2; }
+        bool operator()(const int64_t v1, const double v2)      { return v1 == v2; }
+        bool operator()(const std::string& v1, const double v2) { return operator()(v2, v1); }
+        //
+        bool operator()(const int16_t v1, const int16_t v2)      { return v1 == v2; }
+        bool operator()(const int16_t v1, const int32_t v2)      { return v1 == v2; }
+        bool operator()(const int16_t v1, const int64_t v2)      { return v1 == v2; }
+        bool operator()(const int16_t, const std::string&)       { throw bad_dbvariant_comparison(typeid(int16_t), typeid(std::string)); }
+        bool operator()(const int32_t v1, const int16_t v2)      { return v1 == v2; }
+        bool operator()(const int64_t v1, const int16_t v2)      { return v1 == v2; }
+        bool operator()(const std::string& v1, const int16_t v2) { return operator()(v2, v1); }
+        //
+        bool operator()(const int32_t v1, const int32_t v2)      { return v1 == v2; }
+        bool operator()(const int32_t v1, const int64_t v2)      { return v1 == v2; }
+        bool operator()(const int32_t, const std::string&)       { throw bad_dbvariant_comparison(typeid(int32_t), typeid(std::string)); }
+        bool operator()(const int64_t v1, const int32_t v2)      { return v1 == v2; }
+        bool operator()(const std::string& v1, const int32_t v2) { return operator()(v2, v1); }
+        //
+        bool operator()(const int64_t v1, const int64_t v2)      { return v1 == v2; }
+        bool operator()(const int64_t, const std::string&)       { throw bad_dbvariant_comparison(typeid(int64_t), typeid(std::string)); }
+        bool operator()(const std::string& v1, const int64_t v2) { return operator()(v2, v1); }
+        //
+        bool operator()(const std::string& v1, const std::string& v2) { return v1 == v2; }
+    };
+    return std::visit(compare_eq_visitor(), v1.m_value, v2.m_value);
+}
+
+/*
+ * Namespace functions
+ */
+dbvariant dbnull()
+{
+    return dbvariant::null();
 }
 
 }

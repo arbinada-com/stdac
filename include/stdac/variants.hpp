@@ -15,7 +15,7 @@ namespace stdac
 class bad_dbvariant_access : public std::bad_variant_access
 {
 public:
-    bad_dbvariant_access(const std::string& message);
+    explicit bad_dbvariant_access(const std::string& message);
 public:
     const std::string& message() const { return m_message; }
     const char* what() const noexcept override { return m_message.c_str(); }
@@ -27,6 +27,12 @@ class bad_dbvariant_convertion : public bad_dbvariant_access
 {
 public:
     bad_dbvariant_convertion(const std::type_info& from_type, const std::type_info& to_type);
+};
+
+class bad_dbvariant_comparison : public bad_dbvariant_access
+{
+public:
+    bad_dbvariant_comparison(const std::type_info& type1, const std::type_info& type2);
 };
 
 
@@ -89,7 +95,7 @@ public:
     dbvar_t type() const { return m_type; }
 public:
     bool as_bool() const;
-    int32_t as_smallint() const;
+    int16_t as_smallint() const;
     int32_t as_int() const;
     int64_t as_bigint() const;
     double as_float() const;
@@ -100,5 +106,8 @@ private:
     value_t m_value;
     dbvar_t m_type;
 };
+
+
+dbvariant dbnull();
 
 }
