@@ -1,6 +1,12 @@
 # ST DAC
 
-Data access components for C++ applications
+Database access components for C++ applications
+
+Supported DBMS:
+
+- MySQL
+- PostgreSQL
+- SQL Server
 
 # How to build
 
