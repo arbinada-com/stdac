@@ -19,6 +19,13 @@ invalid_connection_string_exception::invalid_connection_string_exception(const s
 {}
 
 /*
+ * out_of_range_exception
+ */
+out_of_range_exception::out_of_range_exception(int64_t index, size_t size)
+    : stdac::exception(strutils::format("Index {} is out of range. Size: {}", index, size))
+{}
+
+/*
  * connection_not_open_exception
  */
 connection_not_open_exception::connection_not_open_exception()

@@ -39,6 +39,13 @@ public:
 };
 
 
+class out_of_range_exception : public stdac::exception
+{
+public:
+    out_of_range_exception(int64_t index, size_t size);
+};
+
+
 class connection_not_open_exception : public stdac::exception
 {
 public:

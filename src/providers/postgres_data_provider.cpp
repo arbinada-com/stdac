@@ -82,6 +82,8 @@ protected:
         case PGRES_SINGLE_TUPLE: return "PGRES_SINGLE_TUPLE";
         case PGRES_PIPELINE_SYNC: return "PGRES_PIPELINE_SYNC";
         case PGRES_PIPELINE_ABORTED: return "PGRES_PIPELINE_ABORTED";
+        default:
+            return "UNSUPPORTED";
         }
     }
 };

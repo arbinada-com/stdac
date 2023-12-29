@@ -7,62 +7,106 @@
 
 #include <string>
 #include <memory>
+#include <vector>
+#include <map>
 #include "stdac/variants.hpp"
+#include "stdac/metadata.hpp"
+#include "stdac/exceptions.hpp"
 
 namespace stdac
 {
 
-
-class dbcolumn
+class field
 {
 public:
-    explicit dbcolumn(const std::string& name);
-    dbcolumn(const dbcolumn&) = default;
-    dbcolumn& operator =(const dbcolumn&) = default;
-    dbcolumn(dbcolumn&&) = default;
-    dbcolumn& operator =(dbcolumn&&) = default;
+    explicit field(const meta::column& col);
+    field(const meta::column& col, const dbvariant& val);
+    field(const meta::column& col, dbvariant&& val);
+    field(const field&) = default;
+    field& operator =(const field&) = delete;
+    field(field&&) = default;
+    field& operator =(field&&) = delete;
 public:
-    const std::string& name() const;
-private:
-    std::string m_name;
-};
-
-using dbcolumn_sptr_t = std::shared_ptr<dbcolumn>;
-
-
-class dbfield
-{
+    field& operator =(const dbvariant& value);
 public:
-    explicit dbfield(dbcolumn_sptr_t col);
-    dbfield(dbcolumn_sptr_t col, const dbvariant& val);
-    dbfield(dbcolumn_sptr_t col, dbvariant&& val);
-    dbfield(const dbfield&) = default;
-    dbfield& operator =(const dbfield&) = default;
-    dbfield(dbfield&&) = default;
-    dbfield& operator =(dbfield&&) = default;
-public:
-    const dbcolumn& column() const;
+    const meta::column& column() const;
     const dbvariant& value() const;
     void value(const dbvariant& new_value);
     void value(dbvariant&& new_value);
 private:
-    dbcolumn_sptr_t m_col;
-    dbvariant m_value;
+    const meta::column& m_col;
+    dbvariant           m_value;
 };
 
 
-class dbrecord
+class datarow
 {
+    using datafields_t = std::vector<field>;
 public:
-    dbrecord();
+    using size_type = typename datafields_t::size_type;
 public:
-
+    datarow() = delete;
+    explicit datarow(const meta::columns& columns);
+    datarow(const meta::columns& columns, const values_t& values);
+    datarow(const meta::columns& columns, values_t&& values);
+    datarow(const datarow&) = default;
+    datarow& operator =(const datarow&) = delete;
+    datarow(datarow&&) = default;
+    datarow& operator =(datarow&&) = delete;
+public:
+    const meta::column& columns(meta::columns::size_type index) const { return m_cols[index]; }
+    const meta::column& columns(const std::string& name) const { return m_cols[name]; }
+    field& fields(const size_type index);
+    field& fields(const std::string& name);
+    const field& fields(const size_type index) const;
+    const field& fields(const std::string& name) const;
+    field& operator[](const size_t index) { return fields(index); }
+    field& operator[](const std::string& name) { return fields(name); }
+    const field& operator[](const size_t index) const { return fields(index); }
+    const field& operator[](const std::string& name) const { return fields(name); }
+    size_type size() const { return m_fields.size(); }
+private:
+    void check_values(values_t::size_type values_size);
+private:
+    const meta::columns& m_cols;
+    datafields_t         m_fields;
 };
 
 
-class recordset
+class dataset
 {
+public:
+    using data_t = std::vector<datarow>;
+    using iterator = data_t::iterator;
+    using const_iterator = data_t::const_iterator;
+    using size_type = typename data_t::size_type;
+public:
+    dataset() = default;
+public:
+    void clear();
+    datarow& push_back(void);
+    datarow& push_back(const values_t& values);
+    datarow& push_back(values_t&& values);
+public:
+    iterator begin() { return m_data.begin(); }
+    iterator end()   { return m_data.end(); }
+    const_iterator cbegin() const { return m_data.cbegin(); }
+    const_iterator cend()   const { return m_data.cend(); }
+    size_type size() const { return m_data.size(); }
+public:
+    const meta::columns& columns() const { return m_cols; }
+    const meta::column& columns(const meta::columns::size_type index) const;
+    void set_columns(meta::columns&& cols);
+private:
+    meta::columns m_cols;
+    data_t        m_data;
+};
 
+
+class cols_values_size_diff_exception : public stdac::exception
+{
+public:
+    cols_values_size_diff_exception(meta::columns::size_type cols_size, values_t::size_type values_size);
 };
 
 }

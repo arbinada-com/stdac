@@ -5,6 +5,7 @@
 #pragma once
 #include <variant>
 #include <string>
+#include <vector>
 #include <cstdint>
 #include <exception>
 #include <typeinfo>
@@ -109,5 +110,7 @@ private:
 
 
 dbvariant dbnull();
+
+using values_t = std::vector<dbvariant>;
 
 }

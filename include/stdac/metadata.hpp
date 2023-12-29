@@ -5,8 +5,12 @@
 #pragma once
 
 #include <string>
+#include <memory>
+#include <vector>
+#include <map>
+#include <stdac/exceptions.hpp>
 
-namespace stdac
+namespace stdac::meta
 {
 
 class qualified_name
@@ -27,6 +31,119 @@ protected:
     std::string m_database_name;
     std::string m_schema_name;
     std::string m_object_name;
+};
+
+
+class column
+{
+public:
+    explicit column(const std::string& name);
+    column(const column&) = default;
+    column& operator =(const column&) = default;
+    column(column&&) = default;
+    column& operator =(column&&) = default;
+public:
+    const std::string& name() const;
+private:
+    std::string m_name;
+};
+
+using column_ptr_t = std::unique_ptr<column>;
+using column_ptrs_t = std::vector<column_ptr_t>;
+using column_sptr_t = std::shared_ptr<column>;
+
+
+enum class sql_type_t
+{
+    st_unknown,
+    st_bigint,
+    st_bool,
+    st_bytes,
+    st_datetime,
+    st_decimal,
+    st_float,
+    st_int,
+    st_json,
+    st_money,
+    st_smallint,
+    st_string,
+    st_text,
+    st_xml
+};
+std::string to_string(const sql_type_t value);
+
+class sql_data_type
+{
+public:
+    explicit sql_data_type(const sql_type_t type);
+    sql_data_type(const sql_type_t type, const std::size_t size);
+    sql_data_type(const sql_type_t type, const std::size_t size, const std::size_t precision);
+public:
+    bool has_size() const { return m_size > 0; }
+    bool has_precision() const { return m_precision > 0; }
+    sql_type_t sql_type() const { return m_sql_type; }
+    void sql_type(const sql_type_t value) { m_sql_type = value; }
+    std::size_t size() const { return m_size; }
+    void size(const std::size_t value) { m_size = value; }
+    std::size_t precision() const { return m_precision; }
+    void precision(const std::size_t value) { m_precision = value; }
+private:
+    sql_type_t  m_sql_type;
+    std::size_t m_size = 0;
+    std::size_t m_precision = 0;
+};
+
+
+class columns
+{
+public:
+    using data_t         = std::vector<column_ptr_t>;
+    using iterator       = typename data_t::iterator;
+    using const_iterator = typename data_t::const_iterator;
+    using size_type      = typename data_t::size_type;
+public:
+    columns() = default;
+    explicit columns(column_ptrs_t&& cols);
+    columns(const columns&) = default;
+    columns& operator =(const columns&) = delete;
+    columns(columns&&) = default;
+    columns& operator =(columns&&) = default;
+public:
+    void clear();
+    void push_back(column_ptr_t col);
+    template<typename ... Args>
+    void push_back(Args&& ... args)
+    {
+        push_back(std::make_unique<meta::column>(std::forward<Args>(args)...));
+    }
+    static meta::columns create_from_names(std::vector<std::string> col_names);
+public:
+    iterator       begin()  noexcept       { return m_cols.begin(); }
+    const_iterator cbegin() const noexcept { return m_cols.cbegin(); }
+    iterator       end()    noexcept       { return m_cols.end(); }
+    const_iterator cend()   const noexcept { return m_cols.cend(); }
+public:
+    const_iterator find(const std::string& name) const noexcept(true);
+    size_type index_of(const std::string& name) const;
+    const column& get_by_name(const std::string& name) const;
+    const column& operator[](const size_t index) const;
+    const column& operator[](const std::string& name) const;
+    size_type size() const;
+private:
+    data_t  m_cols;
+};
+
+
+class column_not_found_exception : public stdac::exception
+{
+public:
+    column_not_found_exception(const std::string& name);
+};
+
+class duplicate_column_exception : public stdac::exception
+{
+public:
+    duplicate_column_exception(const std::string& name);
 };
 
 }

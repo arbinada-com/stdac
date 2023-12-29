@@ -63,6 +63,7 @@ target_sources(${STDAC_LIB_TARGET_NAME}
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac.h
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/connection.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/connection_state.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/containers.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/dataset.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/exceptions.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/metadata.hpp
@@ -94,6 +95,8 @@ target_sources(${STDAC_TEST_TARGET_NAME}
         tests/dac_fixture.cpp
         tests/dataset_test.cpp
         tests/variants_test.cpp
+        tests/common/containers_test.cpp
+        tests/common/metadata_test.cpp
         tests/parsers/connection_string_parser_test.cpp
         tests/parsers/numeric_parser_test.cpp
         tests/parsers/provider_type_parser_test.cpp
