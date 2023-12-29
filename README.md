@@ -8,7 +8,7 @@ Data access components for C++ applications
 
 ### FMT library
 
-As GCC and stdlib++ does not support `std::format` yet, you have to install FMT
+As GCC/stdlib++ do not support `std::format` yet, you have to install FMT
 
 * [Insatallation guide](https://fmt.dev/latest/usage.html)
 * [GitHub repository](https://github.com/fmtlib/fmt)
