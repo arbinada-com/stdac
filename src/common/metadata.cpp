@@ -106,7 +106,7 @@ const column& columns::operator[](const std::string& name) const
     return get_by_name(name);
 }
 
-columns::size_type columns::size() const
+columns::size_type columns::size() const noexcept(true)
 {
     return m_cols.size();
 }

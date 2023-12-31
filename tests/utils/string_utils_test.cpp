@@ -16,7 +16,9 @@ class StringUtilsTest : public testing::Test
 TEST_F(StringUtilsTest, CharCase)
 {
     EXPECT_EQ(strutils::to_lower("ABCDefGH"), "abcdefgh");
+    EXPECT_EQ(strutils::to_lower('A'), 'a');
     EXPECT_EQ(strutils::to_upper("abCdeFgh"), "ABCDEFGH");
+    EXPECT_EQ(strutils::to_upper('a'), 'A');
 }
 
 TEST_F(StringUtilsTest, Trim)

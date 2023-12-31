@@ -28,6 +28,7 @@ add_library(${STDAC_LIB_TARGET_NAME})
 
 target_sources(${STDAC_LIB_TARGET_NAME}
     PRIVATE
+        src/command.cpp
         src/connection.cpp
         src/connection_pool.hpp
         src/connection_pool.cpp
@@ -61,6 +62,7 @@ target_sources(${STDAC_LIB_TARGET_NAME}
         src/utils/test_utils.cpp
     PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac.h
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/command.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/connection.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/connection_state.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/containers.hpp

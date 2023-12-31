@@ -15,7 +15,81 @@ namespace stdac
 {
 
 /*
- * indexed_vector
+ * named_collection
+ */
+
+class value_not_found_exception : public stdac::exception
+{
+public:
+    value_not_found_exception(const std::string& name)
+        : stdac::exception(strutils::format("Value not found. Name: {}", name))
+    {}
+};
+
+
+
+template <
+    class ValueType,
+    class Allocator = std::allocator<ValueType>
+>
+class named_collection
+{
+public:
+    using name_t = std::string;
+    using data_t = std::map<name_t, ValueType>;
+    using iterator = typename data_t::iterator;
+    using const_iterator = typename data_t::const_iterator;
+    using size_type = typename data_t::size_type;
+public:
+    named_collection()
+        : named_collection(true)
+    {}
+    explicit named_collection(bool ignore_case)
+        : m_ignore_case(ignore_case)
+    {}
+    named_collection(const named_collection&) = default;
+    named_collection& operator =(const named_collection&) = default;
+    named_collection(named_collection&&) = default;
+    named_collection& operator =(named_collection&&) = default;
+    virtual ~named_collection() {}
+public:
+    void clear() { m_data.clear(); }
+    ValueType& operator[](const name_t& name) { return m_data[make_key(name)]; }
+    iterator erase(const name_t& name)
+    {
+        iterator it = find(name);
+        if (it == end())
+            throw value_not_found_exception(name);
+        return m_data.erase(it);
+    }
+public:
+    iterator begin() noexcept(true) { return m_data.begin(); }
+    iterator end()   noexcept(true) { return m_data.end(); }
+    const_iterator cbegin() const noexcept(true) { return m_data.cbegin(); }
+    const_iterator cend()   const noexcept(true) { return m_data.cend(); }
+    size_type size() const { return m_data.size(); }
+    const_iterator find(const name_t& name) const { return m_data.find(make_key(name)); }
+    iterator find(const name_t& name) { return m_data.find(make_key(name)); }
+    ValueType& at(const name_t& name)
+    {
+        try
+        {
+            return m_data.at(make_key(name));
+        }
+        catch(std::out_of_range&)
+        {
+            throw value_not_found_exception(name);
+        }
+    }
+protected:
+    name_t make_key(const name_t& name) { return m_ignore_case ? strutils::to_lower(name) : name; }
+protected:
+    data_t m_data;
+    bool   m_ignore_case = true;
+};
+
+/*
+ * unique_indexed_list
  */
 template <
     class T,

@@ -8,3 +8,4 @@
 #include "stdac/version.hpp"
 #include "stdac/exceptions.hpp"
 #include "stdac/connection.hpp"
+#include "stdac/command.hpp"

@@ -3,15 +3,117 @@
  (c) 2023 Serguei Tarassov <serge@arbinada.com>
  */
 #include <gtest/gtest.h>
+#include <vector>
 #include <string>
 #include <memory>
 #include "stdac/containers.hpp"
+#include "stdac/variants.hpp"
+#include "utils/string_utils.hpp"
 
 namespace stdac::test
 {
 
 using namespace std;
 
+/*
+ * Named collection
+ */
+
+using vars_t = named_collection<dbvariant>;
+
+class NamedCollectionTest : public testing::Test
+{
+protected:
+    vector<string> m_names { "Var 1", "Var 2", "Var 3" };
+    vector<dbvariant> m_values = { 12345, "Value 2", 456.78 };
+protected:
+    vars_t create_collection(bool ignore_case)
+    {
+        vars_t vars(ignore_case);
+        for (size_t i = 0; i < m_names.size(); ++i)
+        {
+            vars[m_names[i]] = m_values[i];
+        }
+        return vars;
+    }
+    string mix_case(string name)
+    {
+        string result;
+        for (size_t i = 0; i < name.size(); ++i)
+        {
+            result = i % 2 == 0 ? strutils::to_lower(name[i]) : strutils::to_upper(name[i]);
+        }
+        return result;
+    }
+};
+
+TEST_F(NamedCollectionTest, Read)
+{
+    vars_t vars = create_collection(true);
+    for (size_t i = 0; i < m_names.size(); ++i)
+    {
+        string& name = m_names[i];
+        dbvariant& value = m_values[i];
+        EXPECT_EQ(vars[name], value) << "Name: " << name;
+        EXPECT_NE(vars.find(name), vars.cend());
+        name = strutils::to_upper(name);
+        EXPECT_EQ(vars[name], value) << "Name: " << name;
+        vars_t::const_iterator it21 = vars.find(name);
+        EXPECT_NE(it21, vars.cend());
+        vars_t::iterator it22 = vars.find(name);
+        EXPECT_NE(it22, vars.end());
+    }
+}
+
+TEST_F(NamedCollectionTest, ReadCaseSensitive)
+{
+    vars_t vars = create_collection(false);
+    for (size_t i = 0; i < m_names.size(); ++i)
+    {
+        string& name = m_names[i];
+        dbvariant& value = m_values[i];
+        EXPECT_EQ(vars[name], value) << "Name: " << name;
+        EXPECT_NE(vars.find(name), vars.cend());
+        name = strutils::to_upper(name);
+        EXPECT_EQ(vars.find(name), vars.cend());
+    }
+}
+
+TEST_F(NamedCollectionTest, Update)
+{
+    vars_t vars = create_collection(true);
+    for (size_t i = 0; i < m_names.size(); ++i)
+    {
+        vars[m_names[i]] = m_values[m_names.size() - i - 1];
+    }
+    for (size_t i = 0; i < m_names.size(); ++i)
+    {
+        string& name = m_names[i];
+        dbvariant& value = m_values[m_names.size() - i - 1];
+        EXPECT_EQ(vars[name], value) << "Name: " << name;
+    }
+}
+
+TEST_F(NamedCollectionTest, Delete)
+{
+    vars_t vars = create_collection(true);
+    size_t expected = m_values.size();
+    EXPECT_EQ(vars.size(), expected);
+    auto it = vars.erase(m_names[0]);
+    EXPECT_EQ(it->second, m_values[1]);
+    expected--;
+    EXPECT_EQ(vars.size(), expected);
+}
+
+TEST_F(NamedCollectionTest, Errors)
+{
+    vars_t vars = create_collection(true);
+    EXPECT_THROW(vars.at("12345").as_int(), value_not_found_exception);
+}
+
+/*
+ * unique_indexed_list
+ */
 class DTO
 {
 public:

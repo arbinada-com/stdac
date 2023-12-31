@@ -69,6 +69,13 @@ std::string strutils::to_lower(std::string s)
     return s;
 }
 
+char strutils::to_lower(char c)
+{
+    std::string s(1, c);
+    to_lower_inplace(s);
+    return s.front();
+}
+
 void strutils::to_lower_inplace(std::string& s)
 {
     std::for_each(s.begin(), s.end(), [&](char& ch) { ch = std::tolower(ch); });
@@ -78,6 +85,13 @@ std::string strutils::to_upper(std::string s)
 {
     to_upper_inplace(s);
     return s;
+}
+
+char strutils::to_upper(char c)
+{
+    std::string s(1, c);
+    to_upper_inplace(s);
+    return s.front();
 }
 
 void strutils::to_upper_inplace(std::string& s)

@@ -128,7 +128,7 @@ public:
     const column& get_by_name(const std::string& name) const;
     const column& operator[](const size_t index) const;
     const column& operator[](const std::string& name) const;
-    size_type size() const;
+    size_type size() const noexcept(true);
 private:
     data_t  m_cols;
 };

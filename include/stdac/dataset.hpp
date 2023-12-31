@@ -77,8 +77,8 @@ class dataset
 {
 public:
     using data_t = std::vector<datarow>;
-    using iterator = data_t::iterator;
-    using const_iterator = data_t::const_iterator;
+    using iterator = typename data_t::iterator;
+    using const_iterator = typename data_t::const_iterator;
     using size_type = typename data_t::size_type;
 public:
     dataset() = default;
@@ -88,11 +88,11 @@ public:
     datarow& push_back(const values_t& values);
     datarow& push_back(values_t&& values);
 public:
-    iterator begin() { return m_data.begin(); }
-    iterator end()   { return m_data.end(); }
-    const_iterator cbegin() const { return m_data.cbegin(); }
-    const_iterator cend()   const { return m_data.cend(); }
-    size_type size() const { return m_data.size(); }
+    iterator begin() noexcept(true) { return m_data.begin(); }
+    iterator end()   noexcept(true) { return m_data.end(); }
+    const_iterator cbegin() const noexcept(true) { return m_data.cbegin(); }
+    const_iterator cend()   const noexcept(true) { return m_data.cend(); }
+    size_type size() const noexcept(true) { return m_data.size(); }
 public:
     const meta::columns& columns() const { return m_cols; }
     const meta::column& columns(const meta::columns::size_type index) const;

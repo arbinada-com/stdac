@@ -29,8 +29,10 @@ public:
     static void        trim_inplace(std::string& s);
     //
     static std::string to_lower(std::string s);
+    static char        to_lower(char c);
     static void        to_lower_inplace(std::string& s);
     static std::string to_upper(std::string s);
+    static char        to_upper(char c);
     static void        to_upper_inplace(std::string& s);
 };
 
