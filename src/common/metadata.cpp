@@ -1,6 +1,6 @@
 /*
  ST DAC for C++
- (c) 2023 Serguei Tarassov <serge@arbinada.com>
+ (c) 2023-2024 Serguei Tarassov <serge@arbinada.com>
  */
 #include "stdac/metadata.hpp"
 #include "utils/string_utils.hpp"
@@ -20,23 +20,67 @@ duplicate_column_exception::duplicate_column_exception(const std::string& name)
     : stdac::exception(strutils::format("Duplicate column name: {}", name))
 {}
 
+/*
+ * Qualified name
+ */
+qualified_name::qualified_name(const std::string& object_name)
+    : qualified_name("", "", object_name)
+{}
 
+qualified_name::qualified_name(const std::string& schema_name, const std::string& object_name)
+    : qualified_name("", schema_name, object_name)
+{}
+
+qualified_name::qualified_name(const std::string& database_name, const std::string& schema_name, const std::string& object_name)
+    : m_database_name(database_name),
+      m_schema_name(schema_name),
+      m_object_name(object_name)
+{}
+
+std::string qualified_name::schema_name() const
+{
+    return m_schema_name;
+}
+
+std::string qualified_name::object_name() const
+{
+    return m_object_name;
+}
 
 /*
- * dbcolumn
+ * SQL data type
+ */
+sql_data_type::sql_data_type(const sql_type_t type)
+    : sql_data_type(type, 0, 0)
+{}
+
+sql_data_type::sql_data_type(const sql_type_t type, const std::size_t size)
+    : sql_data_type(type, size, 0)
+{}
+
+sql_data_type::sql_data_type(const sql_type_t type, const std::size_t size, const std::size_t precision)
+    : m_sql_type(type), m_size(size), m_precision(precision)
+{}
+
+/*
+ * Column
  */
 
 column::column(const std::string& name)
-    : m_name(name)
+    : column(name, sql_data_type(sql_type_t::st_unknown))
 {}
 
-const std::string& column::name() const
+column::column(const std::string& name, sql_data_type type)
+    : m_name(name), m_type(type)
+{}
+
+const std::string& column::name() const noexcept(true)
 {
     return m_name;
 }
 
 /*
- * dbcolumns
+ * Columns
  */
 columns::columns(column_ptrs_t&& cols)
 {
@@ -111,34 +155,16 @@ columns::size_type columns::size() const noexcept(true)
     return m_cols.size();
 }
 
-
 /*
- * qualified_name
+ * Table
  */
-qualified_name::qualified_name(const std::string& object_name)
-    : qualified_name("", "", object_name)
+table::table(const std::string& name)
+    : table(qualified_name(name))
 {}
 
-qualified_name::qualified_name(const std::string& schema_name, const std::string& object_name)
-    : qualified_name("", schema_name, object_name)
+table::table(qualified_name name)
+    : m_name(name)
 {}
-
-qualified_name::qualified_name(const std::string& database_name, const std::string& schema_name, const std::string& object_name)
-    : m_database_name(database_name),
-      m_schema_name(schema_name),
-      m_object_name(object_name)
-{}
-
-std::string qualified_name::schema_name() const
-{
-    return m_schema_name;
-}
-
-std::string qualified_name::object_name() const
-{
-    return m_object_name;
-}
-
 
 
 }

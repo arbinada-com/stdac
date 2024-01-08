@@ -1,6 +1,6 @@
 /*
  ST DAC for C++
- (c) 2023 Serguei Tarassov <serge@arbinada.com>
+ (c) 2023-2024 Serguei Tarassov <serge@arbinada.com>
  */
 #pragma once
 
@@ -27,11 +27,7 @@ public:
 };
 
 
-
-template <
-    class ValueType,
-    class Allocator = std::allocator<ValueType>
->
+template <class ValueType>
 class named_collection
 {
 public:
@@ -99,7 +95,7 @@ class unique_indexed_list
 {
 public:
     using data_item_t = std::unique_ptr<T>;
-    using data_t      = std::list<std::unique_ptr<T>>;
+    using data_t      = std::list<data_item_t>;
     using index_t     = std::map<std::string, typename data_t::iterator>;
 
 protected:

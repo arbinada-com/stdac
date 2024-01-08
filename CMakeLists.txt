@@ -67,6 +67,7 @@ target_sources(${STDAC_LIB_TARGET_NAME}
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/connection_state.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/containers.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/dataset.hpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/dbtypes.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/exceptions.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/metadata.hpp
         ${CMAKE_CURRENT_SOURCE_DIR}/include/stdac/variants.hpp
@@ -92,6 +93,7 @@ add_executable(${STDAC_TEST_TARGET_NAME})
 target_sources(${STDAC_TEST_TARGET_NAME}
     PRIVATE
         tests/main.cpp
+        tests/command_test.cpp
         tests/connection_test.cpp
         tests/dac_fixture.hpp
         tests/dac_fixture.cpp

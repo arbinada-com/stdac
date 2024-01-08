@@ -1,9 +1,12 @@
 /*
  ST DAC for C++
- (c) 2023 Serguei Tarassov <serge@arbinada.com>
+ (c) 2023-2024 Serguei Tarassov <serge@arbinada.com>
  */
 #include <string>
+#include "stdac/dbtypes.hpp"
+#include "stdac/connection.hpp"
 #include "stdac/variants.hpp"
+#include "stdac/containers.hpp"
 
 
 
@@ -24,8 +27,8 @@ public:
     cmd_param(cmd_param&&) = default;
     cmd_param& operator =(cmd_param&&) = default;
 public:
-    const std::string& name() const { return m_name; }
-    const dbvariant& value() const { return m_value; }
+    const std::string& name() const noexcept(true) { return m_name; }
+    const dbvariant& value() const noexcept(true) { return m_value; }
     void value(const dbvariant& v) { m_value = v; }
 private:
     std::string m_name;
@@ -33,11 +36,37 @@ private:
 };
 
 
+class cmd_params : public named_collection<dbvariant>
+{
+public:
+    cmd_params()
+        : named_collection<dbvariant>(true)
+    {}
+};
+
 
 class command
 {
 public:
-    command();
+    static constexpr char param_prefix = '@';
+public:
+    command() = delete;
+    explicit command(connection& conn);
+    command(connection& conn, const std::string& text);
+    command(connection& conn, std::string&& text);
+    command(const command&) = delete;
+    command& operator =(const command&) = delete;
+    command(command&&) = delete;
+    command& operator =(command&&) = delete;
+public:
+    // Returns the number of rows affected by the last SQL statement executed
+    row_count_t affected_rows() const noexcept(true) { return m_affected_rows; }
+    row_count_t exec();
+private:
+    connection& m_conn;
+    cmd_params  m_params;
+    row_count_t m_affected_rows = 0;
+    std::string m_text;
 };
 
 }

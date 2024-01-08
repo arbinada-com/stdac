@@ -1,6 +1,6 @@
 /*
  ST DAC for C++
- (c) 2023 Serguei Tarassov <serge@arbinada.com>
+ (c) 2023-2024 Serguei Tarassov <serge@arbinada.com>
  */
 #pragma once
 
@@ -34,25 +34,6 @@ protected:
 };
 
 
-class column
-{
-public:
-    explicit column(const std::string& name);
-    column(const column&) = default;
-    column& operator =(const column&) = default;
-    column(column&&) = default;
-    column& operator =(column&&) = default;
-public:
-    const std::string& name() const;
-private:
-    std::string m_name;
-};
-
-using column_ptr_t = std::unique_ptr<column>;
-using column_ptrs_t = std::vector<column_ptr_t>;
-using column_sptr_t = std::shared_ptr<column>;
-
-
 enum class sql_type_t
 {
     st_unknown,
@@ -78,6 +59,10 @@ public:
     explicit sql_data_type(const sql_type_t type);
     sql_data_type(const sql_type_t type, const std::size_t size);
     sql_data_type(const sql_type_t type, const std::size_t size, const std::size_t precision);
+    sql_data_type(const sql_data_type&) = default;
+    sql_data_type& operator =(const sql_data_type&) = default;
+    sql_data_type(sql_data_type&&) = default;
+    sql_data_type& operator =(sql_data_type&&) = default;
 public:
     bool has_size() const { return m_size > 0; }
     bool has_precision() const { return m_precision > 0; }
@@ -92,6 +77,27 @@ private:
     std::size_t m_size = 0;
     std::size_t m_precision = 0;
 };
+
+
+class column
+{
+public:
+    explicit column(const std::string& name);
+    column(const std::string& name, sql_data_type type);
+    column(const column&) = default;
+    column& operator =(const column&) = default;
+    column(column&&) = default;
+    column& operator =(column&&) = default;
+public:
+    const std::string& name() const noexcept(true);
+private:
+    std::string   m_name;
+    sql_data_type m_type;
+};
+
+using column_ptr_t = std::unique_ptr<column>;
+using column_ptrs_t = std::vector<column_ptr_t>;
+using column_sptr_t = std::shared_ptr<column>;
 
 
 class columns
@@ -130,10 +136,28 @@ public:
     const column& operator[](const std::string& name) const;
     size_type size() const noexcept(true);
 private:
-    data_t  m_cols;
+    data_t m_cols;
 };
 
 
+class table
+{
+public:
+    table() = delete;
+    explicit table(const std::string& name);
+    explicit table(qualified_name name);
+    table(const table&) = delete;
+    table& operator =(const table&) = delete;
+    table(table&&) = default;
+    table& operator =(table&&) = default;
+private:
+    qualified_name m_name;
+    columns        m_cols;
+};
+
+/*
+ * Specific exceptions
+ */
 class column_not_found_exception : public stdac::exception
 {
 public:

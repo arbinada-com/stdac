@@ -1,6 +1,6 @@
 /*
  ST DAC for C++
- (c) 2023 Serguei Tarassov <serge@arbinada.com>
+ (c) 2023-2024 Serguei Tarassov <serge@arbinada.com>
  */
 #include "stdac/connection_state.hpp"
 #include "utils/string_utils.hpp"

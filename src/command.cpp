@@ -1,6 +1,6 @@
 /*
  ST DAC for C++
- (c) 2023 Serguei Tarassov <serge@arbinada.com>
+ (c) 2023-2024 Serguei Tarassov <serge@arbinada.com>
  */
 
 #include "stdac/command.hpp"
@@ -25,9 +25,22 @@ cmd_param::cmd_param(const std::string& name, dbvariant&& v)
 /*
  * command
  */
-command::command()
-{
+command::command(connection& conn)
+    : command(conn, "")
+{}
 
+row_count_t command::exec()
+{
+    m_affected_rows = 0;
+    return m_affected_rows;
 }
+
+command::command(connection& conn, const std::string& text)
+    : m_conn(conn), m_text(text)
+{}
+
+command::command(connection& conn, std::string&& text)
+    : m_conn(conn), m_text(std::move(text))
+{}
 
 }

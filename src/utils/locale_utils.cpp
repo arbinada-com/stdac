@@ -1,6 +1,6 @@
 /*
  ST DAC for C++
- (c) 2023 Serguei Tarassov <serge@arbinada.com>
+ (c) 2023-2024 Serguei Tarassov <serge@arbinada.com>
  */
 #define _SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING
 #include "stdac/platforms.h"
