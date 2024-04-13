@@ -134,9 +134,4 @@ void postgres_data_provider::execute(const std::string& cmd_text)
     }
 }
 
-connection_state_t postgres_data_provider::connection_state() const
-{
-    return m_connection_state;
-}
-
 }

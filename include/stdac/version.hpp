@@ -4,6 +4,8 @@
  */
 #pragma once
 
+// See more: https://semver.org
+
 #define STDAC_VER_MAJOR 0
-#define STDAC_VER_MINOR 0
-#define STDAC_VER_REV   1
+#define STDAC_VER_MINOR 1
+#define STDAC_VER_REV   0

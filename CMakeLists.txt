@@ -52,6 +52,8 @@ target_sources(${STDAC_LIB_TARGET_NAME}
         src/providers/data_provider_intf.cpp
         src/providers/postgres_data_provider.hpp
         src/providers/postgres_data_provider.cpp
+        src/providers/mssql_data_provider.hpp
+        src/providers/mssql_data_provider.cpp
         src/utils/config_utils.hpp
         src/utils/config_utils.cpp
         src/utils/locale_utils.hpp
@@ -125,6 +127,7 @@ target_link_libraries(${STDAC_TEST_TARGET_NAME}
     PRIVATE
         ${STDAC_LIB_TARGET_NAME}
         pq
+        odbc
         gtest
         fmt
 )

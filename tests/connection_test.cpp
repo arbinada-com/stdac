@@ -57,5 +57,24 @@ TEST_F(PostgreSQLConnectionTest, OpenAsAdmin) { TestOpen(true); }
 TEST_F(PostgreSQLConnectionTest, OpenAsUser) { TestOpen(false); }
 TEST_F(PostgreSQLConnectionTest, Exec) { TestExec(); }
 
+/*
+ * SQL Server
+ */
+class SQLServerConnectionTest : public ConnectionFixture
+{
+    typedef ConnectionFixture base;
+protected:
+    void SetUp() override
+    {
+        m_data_provider_type = data_provider_t::sqlserver;
+        base::SetUp();
+    }
+};
+
+TEST_F(SQLServerConnectionTest, OpenAsAdmin) { TestOpen(true); }
+TEST_F(SQLServerConnectionTest, OpenAsUser) { TestOpen(false); }
+TEST_F(SQLServerConnectionTest, Exec) { TestExec(); }
+
+
 
 }
