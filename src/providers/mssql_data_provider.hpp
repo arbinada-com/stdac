@@ -22,6 +22,7 @@ class mssql_data_provider : public data_provider
     typedef data_provider base_t;
 public:
     explicit mssql_data_provider(const connection_string_data& cs);
+    virtual ~mssql_data_provider() override;
 public: // data_provider interface
     void open() override;
     void close() override;
