@@ -98,6 +98,9 @@ void DacFixture::CreateTestDatabase(data_provider_t provider_type)
     case data_provider_t::postgresql:
         builder = std::make_unique<TestDatabaseBuilderPostgres>(m_conf, provider_type);
         break;
+    case data_provider_t::sqlserver:
+        builder = std::make_unique<TestDatabaseBuilderSQLServer>(m_conf, provider_type);
+        break;
     default:
         FAIL() << "Unsupported provider type: "
                << provider_type_parser::to_name(provider_type)
@@ -137,6 +140,19 @@ void TestDatabaseBuilderPostgres::build()
     cn.execute(strutils::format("DROP ROLE IF EXISTS {}", cs_user.user_name()));
     cn.execute(strutils::format("CREATE ROLE {} LOGIN PASSWORD '{}'", cs_user.user_name(), cs_user.password()));
     cn.execute(strutils::format("CREATE DATABASE {} WITH OWNER = {}", cs_user.database(), cs_user.user_name()));
+}
+
+void TestDatabaseBuilderSQLServer::build()
+{
+    connection cn(DacFixture::GetConnStrAdmin(m_conf, m_provider_type));
+    connection_string_data cs_user = connection_string_parser().parse(DacFixture::GetConnStrUser(m_conf, m_provider_type));
+    ASSERT_FALSE(cs_user.database().empty()) << "Test database not specified";
+    cn.open();
+    cn.execute(strutils::format("DROP DATABASE IF EXISTS {}", cs_user.database()));
+    cn.execute(strutils::format("CREATE DATABASE {}", cs_user.database()));
+    // Creating a contained database user with password
+    cn.execute(strutils::format("DROP USER IF EXISTS {}", cs_user.user_name()));
+    cn.execute(strutils::format("CREATE USER {} WITH PASSWORD '{}', DEFAULT_SCHEMA=dbo ", cs_user.user_name(), cs_user.password()));
 }
 
 }

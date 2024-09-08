@@ -19,6 +19,7 @@ connection_string_parser::rules_t connection_string_parser::m_rules = []
     // Connection properties
     rules.emplace("CONNECTION TIMEOUT", [&](const std::string& value, connection_string_data& data){ data.m_connect_timeout_sec = parse_value_int(value); });
     rules.emplace("DATABASE", [&](const std::string& value, connection_string_data& data){ data.m_database = value; });
+    rules.emplace("DRIVER", [&](const std::string& value, connection_string_data& data){ data.m_driver_name = value; });
     rules.emplace("PASSWORD", [&](const std::string& value, connection_string_data& data){ data.m_password = value; });
     rules.emplace("PROVIDER", [&](const std::string& value, connection_string_data& data){ data.m_provider_type = provider_type_parser::parse(value); });
     rules.emplace("SERVER", [&](const std::string& value, connection_string_data& data){ data.m_server_name = value; });

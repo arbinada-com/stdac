@@ -29,6 +29,9 @@ public:
 	not_implemented_exception()
 		: exception("Not implemented")
 	{}
+    not_implemented_exception(const std::string& msg)
+        : exception("Not implemented: " + msg)
+    {}
 };
 
 

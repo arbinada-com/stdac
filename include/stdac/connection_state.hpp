@@ -16,8 +16,21 @@ enum class connection_state_t
     cs_open,
     cs_executing,
     cs_fetching,
-    cs_broken
+    cs_broken,
+    cs_error
 };
+
+
+class connection_state_t_guard
+{
+public:
+    connection_state_t_guard(connection_state_t& var, connection_state_t new_value);
+    ~connection_state_t_guard();
+private:
+    connection_state_t& m_var;
+    connection_state_t m_old_value;
+};
+
 
 std::string to_string(connection_state_t value);
 

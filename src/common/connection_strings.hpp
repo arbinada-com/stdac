@@ -27,11 +27,13 @@ public:
 public: // Connection properties
     const std::optional<int>& connect_timeout_sec() const { return m_connect_timeout_sec; }
     const std::string&        database()            const { return m_database; }
+    const std::string&        driver_name()         const { return m_driver_name; }
     const std::string&        password()            const { return m_password; }
     data_provider_t           provider_type()       const { return m_provider_type; }
     const std::string&        server_name()         const { return m_server_name; }
     const std::optional<int>& server_port()         const { return m_server_port; }
     const std::string&        user_name()           const { return m_user_name; }
+    bool                      is_trusted()          const { return m_is_trusted; }
 public: // Pooling configuration
     const std::optional<int>& max_pool_size() const { return  m_max_pool_size; }
     const std::optional<int>& min_pool_size() const { return m_min_pool_size; }
@@ -42,11 +44,13 @@ private:
 private:
     std::optional<int> m_connect_timeout_sec;
     std::string        m_database;
+    std::string        m_driver_name;
     std::string        m_password;
     data_provider_t    m_provider_type;
     std::string        m_server_name;
     std::optional<int> m_server_port;
     std::string        m_user_name;
+    bool               m_is_trusted = false;
 private:
     std::optional<int> m_max_pool_size;
     std::optional<int> m_min_pool_size;

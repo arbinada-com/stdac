@@ -49,5 +49,20 @@ std::string connection_state::to_string() const
     return strutils::format("{} ({})", name(), static_cast<int>(m_value));
 }
 
+/*
+ * connection_state_t_guard
+ */
+connection_state_t_guard::connection_state_t_guard(connection_state_t& var, connection_state_t new_value)
+    : m_var(var)
+{
+    m_old_value = m_var;
+    m_var = new_value;
+}
+
+connection_state_t_guard::~connection_state_t_guard()
+{
+    m_var = m_old_value;
+}
+
 
 }

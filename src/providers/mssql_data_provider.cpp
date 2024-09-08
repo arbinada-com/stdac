@@ -38,7 +38,35 @@ mssql_data_provider::mssql_data_provider(const connection_string_data& cs)
 
 mssql_data_provider::~mssql_data_provider()
 {
-    close();
+    try
+    {
+        internal_close();
+    }
+    catch(...)
+    {}
+}
+
+std::string mssql_data_provider::make_connection_string(const connection_string_data& cs)
+{
+    //Example:
+    // Driver={ODBC Driver 17 for SQL Server};Server=myServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;
+    if (cs.driver_name().empty())
+        throw stdac::invalid_connection_string_exception("Driver name not specified");
+    std::string result = strutils::format(
+        "Driver={{{}}};Server={};UID={};",
+        cs.driver_name(),
+        cs.server_name(),
+        cs.user_name()
+    );
+    if (!cs.is_trusted())
+        result += strutils::format("PWD={};", cs.password());
+    else
+        throw stdac::not_implemented_exception("trusted connections");
+    if (!cs.database().empty())
+        result += strutils::format("Database={};", cs.database());
+    else
+        result += "Database=master;";
+    return result;
 }
 
 void mssql_data_provider::open()
@@ -62,7 +90,7 @@ void mssql_data_provider::open()
     );
     // Connect to the driver.  Use the connection string if supplied
     // on the input, otherwise let the driver manager prompt for input.
-    std::string cs = m_cs.raw_value();
+    std::string cs = mssql_data_provider::make_connection_string(m_cs);
     try_odbc_call(
         [&]() { return SQLDriverConnect(m_dbc,
                                         NULL,
@@ -77,22 +105,35 @@ void mssql_data_provider::open()
     m_connection_state = connection_state_t::cs_open;
 }
 
+void mssql_data_provider::internal_close()
+{
+    try
+    {
+        if (m_env)
+        {
+            try_odbc_call(
+                [&]() { return SQLFreeHandle(SQL_HANDLE_ENV, m_env); },
+                m_env,
+                SQL_HANDLE_ENV
+            );
+            m_env = NULL;
+        }
+        m_connection_state = connection_state_t::cs_closed;
+    }
+    catch(...)
+    {
+        m_connection_state = connection_state_t::cs_error;
+    }
+}
+
 void mssql_data_provider::close()
 {
-    if (m_env)
-    {
-        try_odbc_call(
-            [&]() { return SQLFreeHandle(SQL_HANDLE_ENV, m_env); },
-            m_env,
-            SQL_HANDLE_ENV
-        );
-        m_env = NULL;
-    }
-    m_connection_state = connection_state_t::cs_closed;
+    internal_close();
 }
 
 void mssql_data_provider::execute(const std::string& cmd_text)
 {
+    connection_state_t_guard guard(m_connection_state, connection_state_t::cs_executing);
     SQLStatementHandle stmt;
     try_odbc_call(
         [&]() { return SQLAllocHandle(SQL_HANDLE_STMT, m_dbc, &stmt.handle); },
@@ -107,14 +148,10 @@ void mssql_data_provider::execute(const std::string& cmd_text)
     );
 }
 
-connection_state_t mssql_data_provider::connection_state() const
-{
-    return connection_state_t::cs_closed;
-}
-
 void mssql_data_provider::try_odbc_call(data_provider_func_t func, SQLHANDLE& handle, SQLSMALLINT handle_type)
 {
     RETCODE rc = func();
+    std::string full_msg;
     if (rc != SQL_SUCCESS)
     {
         if (rc == SQL_INVALID_HANDLE)
@@ -130,21 +167,22 @@ void mssql_data_provider::try_odbc_call(data_provider_func_t func, SQLHANDLE& ha
                    (SQLSMALLINT)(sizeof(message) / sizeof(SQLCHAR)), (SQLSMALLINT*)NULL
               ) == SQL_SUCCESS)
         {
-            m_on_message.process(
-                strutils::format(
-                    "{} ({}): {})",
-                    reinterpret_cast<const char*>(state_name),
-                    native_error,
-                    reinterpret_cast<const char*>(message)
-                )
+            std::string curr_msg = strutils::format(
+                "{} ({}): {})",
+                reinterpret_cast<const char*>(state_name),
+                native_error,
+                reinterpret_cast<const char*>(message)
             );
+            full_msg += "\n" + curr_msg;
+            m_on_message.process(curr_msg);
 //            if (std::strncmp(reinterpret_cast<const char*>(state_name), "01004", SQL_SQLSTATE_SIZE))
 //                throw ...
         }
     }
     if (rc == SQL_ERROR)
     {
-        throw stdac::database_exception("ODBC call error", rc);
+        full_msg = "ODBC call error" + full_msg;
+        throw stdac::database_exception(full_msg, rc);
     }
 }
 

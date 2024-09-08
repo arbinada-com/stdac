@@ -65,5 +65,15 @@ public:
     void build() override;
 };
 
+class TestDatabaseBuilderSQLServer : public TestDatabaseBuilder
+{
+public:
+    TestDatabaseBuilderSQLServer (const config_store& conf, data_provider_t provider_type)
+        : TestDatabaseBuilder(conf, provider_type)
+    {}
+public:
+    void build() override;
+};
+
 }
 

@@ -34,8 +34,9 @@ TEST_F(ConnectionStringsTest, Initializations_CommonPool)
 
 TEST_F(ConnectionStringsTest, Initializations_MSSQL)
 {
-	const string cs1 = "Provider = mssql";
+    const string cs1 = "Provider = mssql; Driver = ODBC Driver 17 for SQL Server";
     auto cs = connection_string_parser().parse(cs1);
+    EXPECT_EQ(cs.driver_name(), "ODBC Driver 17 for SQL Server");
     EXPECT_EQ(cs.provider_type(), data_provider_t::sqlserver);
 	EXPECT_FALSE(cs.server_port().has_value());
 }

@@ -22,14 +22,16 @@ class mssql_data_provider : public data_provider
     typedef data_provider base_t;
 public:
     explicit mssql_data_provider(const connection_string_data& cs);
-    virtual ~mssql_data_provider() override;
+    ~mssql_data_provider() override;
 public: // data_provider interface
     void open() override;
     void close() override;
     void execute(const std::string& cmd_text) override;
-    connection_state_t connection_state() const override;
+public:
+    static std::string make_connection_string(const connection_string_data& cs);
 private:
     void deallocate_handle(SQLHANDLE& handle, SQLSMALLINT handle_type);
+    void internal_close();
 private:
     void try_odbc_call(data_provider_func_t func, SQLHANDLE& handle, SQLSMALLINT handle_type);
 private:
