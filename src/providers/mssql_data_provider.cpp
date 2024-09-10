@@ -49,11 +49,11 @@ mssql_data_provider::~mssql_data_provider()
 std::string mssql_data_provider::make_connection_string(const connection_string_data& cs)
 {
     //Example:
-    // Driver={ODBC Driver 17 for SQL Server};Server=myServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;
+    // Driver={ODBC Driver 18 for SQL Server};Server=myServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;
     if (cs.driver_name().empty())
         throw stdac::invalid_connection_string_exception("Driver name not specified");
     std::string result = strutils::format(
-        "Driver={{{}}};Server={};UID={};",
+        ";Driver={{{}}};Server={};UID={};",
         cs.driver_name(),
         cs.server_name(),
         cs.user_name()
@@ -66,6 +66,8 @@ std::string mssql_data_provider::make_connection_string(const connection_string_
         result += strutils::format("Database={};", cs.database());
     else
         result += "Database=master;";
+    if (!cs.driver_specifics().empty())
+        result += strutils::format("{};", cs.driver_specifics());
     return result;
 }
 
@@ -78,7 +80,7 @@ void mssql_data_provider::open()
     // Register this as an application that expects 3.x behavior,
     // you must register something if you use SQLAllocHandle
     try_odbc_call(
-        [&]() { return SQLSetEnvAttr(m_env, SQL_ATTR_ODBC_VERSION, (SQLPOINTER)SQL_OV_ODBC3, 0); },
+        [&]() { return SQLSetEnvAttr(m_env, SQL_ATTR_ODBC_VERSION, (SQLPOINTER)SQL_OV_ODBC3, SQL_IS_UINTEGER); },
         m_env,
         SQL_HANDLE_ENV
     );
@@ -88,16 +90,19 @@ void mssql_data_provider::open()
         m_env,
         SQL_HANDLE_ENV
     );
+//    SQLSetConnectAttr(m_dbc, SQL_ATTR_ODBC_CURSORS, SQL_CUR_USE_ODBC, 0);
     // Connect to the driver.  Use the connection string if supplied
     // on the input, otherwise let the driver manager prompt for input.
     std::string cs = mssql_data_provider::make_connection_string(m_cs);
+    SQLCHAR dsn[1024];
+    SQLSMALLINT dsn_size = 0;
     try_odbc_call(
         [&]() { return SQLDriverConnect(m_dbc,
                                         NULL,
-                                        reinterpret_cast<SQLCHAR*>(cs.data()), SQL_NTS,
-                                        NULL, 0,
-                                        NULL,
-                                        SQL_DRIVER_COMPLETE);
+                                        (SQLCHAR*) cs.c_str(), SQL_NTS,
+                                        dsn, sizeof(dsn),
+                                        &dsn_size,
+                                        SQL_DRIVER_NOPROMPT);
         },
         m_dbc,
         SQL_HANDLE_DBC

@@ -15,7 +15,11 @@ exception::exception(const std::string& msg)
  * invalid_connection_string_exception
  */
 invalid_connection_string_exception::invalid_connection_string_exception(const std::string& msg)
-    : stdac::exception(strutils::format("Invalid connection string: {}", msg))
+    : stdac::exception(strutils::format("Invalid connection string. {}", msg))
+{}
+
+invalid_connection_string_exception::invalid_connection_string_exception(const std::string& msg, const size_t pos)
+    : stdac::exception(strutils::format("[Pos {}]: Invalid connection string. {}", pos, msg))
 {}
 
 /*

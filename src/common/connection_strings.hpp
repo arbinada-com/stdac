@@ -18,6 +18,8 @@ class connection_string_data
 {
     friend class connection_string_parser;
 public:
+    using driver_specifics_t = std::string;
+public:
     connection_string_data() = default;
     explicit connection_string_data(const std::string& cs);
     connection_string_data(const connection_string_data&) = default;
@@ -34,6 +36,7 @@ public: // Connection properties
     const std::optional<int>& server_port()         const { return m_server_port; }
     const std::string&        user_name()           const { return m_user_name; }
     bool                      is_trusted()          const { return m_is_trusted; }
+    const driver_specifics_t& driver_specifics()    const { return m_driver_specifics; }
 public: // Pooling configuration
     const std::optional<int>& max_pool_size() const { return  m_max_pool_size; }
     const std::optional<int>& min_pool_size() const { return m_min_pool_size; }
@@ -51,6 +54,7 @@ private:
     std::optional<int> m_server_port;
     std::string        m_user_name;
     bool               m_is_trusted = false;
+    driver_specifics_t m_driver_specifics;
 private:
     std::optional<int> m_max_pool_size;
     std::optional<int> m_min_pool_size;

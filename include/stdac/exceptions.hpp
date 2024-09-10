@@ -39,6 +39,7 @@ class invalid_connection_string_exception : public stdac::exception
 {
 public:
     explicit invalid_connection_string_exception(const std::string& msg);
+    invalid_connection_string_exception(const std::string& msg, const size_t pos);
 };
 
 

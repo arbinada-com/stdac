@@ -28,8 +28,20 @@ TEST_F(ConnectionStringsTest, Initializations_CommonPool)
 {
     const string cs1 = "Provider=postgres; Server=my_host; Max Pool Size=100; Min Pool Size = 10";
     auto cs = connection_string_parser().parse(cs1);
+    EXPECT_EQ(cs.provider_type(), data_provider_t::postgresql);
+    EXPECT_EQ(cs.server_name(), "my_host");
     EXPECT_EQ(cs.max_pool_size(), 100);
     EXPECT_EQ(cs.min_pool_size(), 10);
+}
+
+TEST_F(ConnectionStringsTest, Initializations_DriverSpecifics)
+{
+    const string cs1 = "Provider=postgres; DriverSpecifics= {Param1 = yes; Param2=123} ; Server=my_host;";
+                      //0---------10--------20--------30--------40--------50--------60--------70--------80
+    auto cs = connection_string_parser().parse(cs1);
+    EXPECT_EQ(cs.provider_type(), data_provider_t::postgresql);
+    EXPECT_EQ(cs.server_name(), "my_host");
+    EXPECT_EQ(cs.driver_specifics(), "Param1 = yes; Param2=123");
 }
 
 TEST_F(ConnectionStringsTest, Initializations_MSSQL)

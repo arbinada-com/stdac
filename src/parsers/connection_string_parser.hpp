@@ -21,8 +21,13 @@ public:
 public:
     connection_string_data parse(const std::string& cs);
 private:
+    std::string accept_name(const std::string& s, size_t& pos);
+    std::string accept_value(const std::string& s, size_t& pos);
+    static bool is_whitespace(char c);
+    void skip_whitespaces(const std::string& s, size_t& pos);
     static int parse_value_int(const std::string& value);
 private:
+    const char DELIMITER = ';';
     using rules_t = std::map<
         std::string,
         std::function<void(const std::string&, connection_string_data&)>
