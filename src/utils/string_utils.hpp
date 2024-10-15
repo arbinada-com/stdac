@@ -36,4 +36,11 @@ public:
     static void        to_upper_inplace(std::string& s);
 };
 
+class strcvt
+{
+public:
+    static std::string  wstring_to_utf8(const std::wstring& s);
+    static std::wstring utf8_to_wstring(const std::string& s);
+};
+
 }

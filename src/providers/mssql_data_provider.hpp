@@ -4,6 +4,8 @@
  */
 #pragma once
 
+#define UNICODE
+
 #include <memory>
 #include <sql.h>
 #include <sqlext.h>
@@ -33,6 +35,8 @@ private:
     void deallocate_handle(SQLHANDLE& handle, SQLSMALLINT handle_type);
     void internal_close();
 private:
+//    void try_odbc_call(data_provider_func_t func);
+//    void try_odbc_call(data_provider_func_t func, SQLHSTMT& handle);
     void try_odbc_call(data_provider_func_t func, SQLHANDLE& handle, SQLSMALLINT handle_type);
 private:
     SQLHENV m_env = NULL;

@@ -4,6 +4,8 @@
  */
 #include "string_utils.hpp"
 #include <algorithm>
+#include <locale>
+#include <codecvt>
 
 namespace stdac
 {
@@ -97,6 +99,21 @@ char strutils::to_upper(char c)
 void strutils::to_upper_inplace(std::string& s)
 {
     std::for_each(s.begin(), s.end(), [&](char& ch) { ch = std::toupper(ch); });
+}
+
+/*
+ * strcvt
+ */
+std::string strcvt::wstring_to_utf8(const std::wstring& s)
+{
+    std::wstring_convert<std::codecvt_utf8<wchar_t>> cvt;
+    return cvt.to_bytes(s);
+}
+
+std::wstring strcvt::utf8_to_wstring(const std::string& s)
+{
+    std::wstring_convert<std::codecvt_utf8<wchar_t>> cvt;
+    return cvt.from_bytes(s);
 }
 
 }

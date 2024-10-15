@@ -9,8 +9,35 @@
 #include "mssql_data_provider.hpp"
 #include "utils/string_utils.hpp"
 
+#include <locale>
+#include <codecvt>
+
 namespace stdac
 {
+
+using sqlwstr_t = std::vector<SQLWCHAR>;
+
+std::wstring uc_to_wstring(const SQLWCHAR* uc, size_t len)
+{
+    if (uc == NULL || len <= 0)
+        return std::wstring();
+    std::wstring s;
+    for (size_t i = 0; i < len && uc[i] != 0; ++i)
+    {
+        s += uc[i];
+    }
+    return s;
+}
+
+sqlwstr_t wstring_to_uc(const std::wstring& s)
+{
+    sqlwstr_t uc(s.size());
+    for (size_t i = 0; i < s.size(); ++i)
+    {
+        uc[i] = s[i];
+    }
+    return uc;
+}
 
 /*
  * ODBC statement handler RAAI
@@ -53,19 +80,19 @@ std::string mssql_data_provider::make_connection_string(const connection_string_
     if (cs.driver_name().empty())
         throw stdac::invalid_connection_string_exception("Driver name not specified");
     std::string result = strutils::format(
-        ";Driver={{{}}};Server={};UID={};",
+        "Driver={{{}}};Server={};UID={};",
         cs.driver_name(),
         cs.server_name(),
         cs.user_name()
     );
+    if (!cs.database().empty())
+        result += strutils::format("Database={{{}}};", cs.database());
+    else
+        result += "Database=master;";
     if (!cs.is_trusted())
         result += strutils::format("PWD={};", cs.password());
     else
         throw stdac::not_implemented_exception("trusted connections");
-    if (!cs.database().empty())
-        result += strutils::format("Database={};", cs.database());
-    else
-        result += "Database=master;";
     if (!cs.driver_specifics().empty())
         result += strutils::format("{};", cs.driver_specifics());
     return result;
@@ -73,37 +100,27 @@ std::string mssql_data_provider::make_connection_string(const connection_string_
 
 void mssql_data_provider::open()
 {
-    if (SQLAllocHandle(SQL_HANDLE_ENV, SQL_NULL_HANDLE, &m_env) == SQL_ERROR)
+    if (SQLAllocEnv(&m_env) != SQL_SUCCESS)
     {
         throw stdac::database_exception("Unable to allocate an environment handle", SQL_ERROR);
     }
     // Register this as an application that expects 3.x behavior,
     // you must register something if you use SQLAllocHandle
     try_odbc_call(
-        [&]() { return SQLSetEnvAttr(m_env, SQL_ATTR_ODBC_VERSION, (SQLPOINTER)SQL_OV_ODBC3, SQL_IS_UINTEGER); },
+        [&]() { return SQLSetEnvAttr(m_env, SQL_ATTR_ODBC_VERSION, (SQLPOINTER)SQL_OV_ODBC3_80, SQL_IS_UINTEGER); },
         m_env,
         SQL_HANDLE_ENV
     );
     // Allocate a connection
     try_odbc_call(
-        [&]() { return SQLAllocHandle(SQL_HANDLE_DBC, m_env, &m_dbc); },
+        [&]() { return SQLAllocConnect(m_env, &m_dbc); },
         m_env,
         SQL_HANDLE_ENV
     );
-//    SQLSetConnectAttr(m_dbc, SQL_ATTR_ODBC_CURSORS, SQL_CUR_USE_ODBC, 0);
-    // Connect to the driver.  Use the connection string if supplied
-    // on the input, otherwise let the driver manager prompt for input.
     std::string cs = mssql_data_provider::make_connection_string(m_cs);
-    SQLCHAR dsn[1024];
-    SQLSMALLINT dsn_size = 0;
+    sqlwstr_t wcs = wstring_to_uc(strcvt::utf8_to_wstring(cs));
     try_odbc_call(
-        [&]() { return SQLDriverConnect(m_dbc,
-                                        NULL,
-                                        (SQLCHAR*) cs.c_str(), SQL_NTS,
-                                        dsn, sizeof(dsn),
-                                        &dsn_size,
-                                        SQL_DRIVER_NOPROMPT);
-        },
+        [&]() { return SQLDriverConnect(m_dbc, NULL, wcs.data(), SQL_NTSL, NULL, 0, NULL, SQL_DRIVER_NOPROMPT); },
         m_dbc,
         SQL_HANDLE_DBC
     );
@@ -141,13 +158,13 @@ void mssql_data_provider::execute(const std::string& cmd_text)
     connection_state_t_guard guard(m_connection_state, connection_state_t::cs_executing);
     SQLStatementHandle stmt;
     try_odbc_call(
-        [&]() { return SQLAllocHandle(SQL_HANDLE_STMT, m_dbc, &stmt.handle); },
+        [&]() { return SQLAllocStmt(m_dbc, &stmt.handle); },
         m_dbc,
         SQL_HANDLE_DBC
     );
-    char* sql = const_cast<char*>(cmd_text.data()); // To avoid string copy: std::string sql(cmd_text);
+    sqlwstr_t wcmd = wstring_to_uc(strcvt::utf8_to_wstring(cmd_text));
     try_odbc_call(
-        [&]() { return SQLExecDirect(stmt.handle, reinterpret_cast<SQLCHAR*>(sql), SQL_NTS); },
+        [&]() { return SQLExecDirect(stmt.handle, wcmd.data(), SQL_NTS); },
         stmt.handle,
         SQL_HANDLE_STMT
     );
@@ -155,39 +172,45 @@ void mssql_data_provider::execute(const std::string& cmd_text)
 
 void mssql_data_provider::try_odbc_call(data_provider_func_t func, SQLHANDLE& handle, SQLSMALLINT handle_type)
 {
+    const SQLSMALLINT MAX_MESSAGE_LEN = 1024;
     RETCODE rc = func();
+    SQLINTEGER native_error = rc;
     std::string full_msg;
-    if (rc != SQL_SUCCESS)
+    if (!SQL_SUCCEEDED(rc))
     {
         if (rc == SQL_INVALID_HANDLE)
             throw stdac::invalid_handle_exception();
-        SQLSMALLINT rec_num = 0;
-        SQLINTEGER  native_error;
-        SQLCHAR     message[1000];
-        SQLCHAR     state_name[SQL_SQLSTATE_SIZE + 1];
-        while (SQLGetDiagRec(
-                   handle_type, handle,
-                   ++rec_num, state_name,
-                   &native_error, message,
-                   (SQLSMALLINT)(sizeof(message) / sizeof(SQLCHAR)), (SQLSMALLINT*)NULL
-              ) == SQL_SUCCESS)
+        SQLRETURN ret;
+        do
         {
-            std::string curr_msg = strutils::format(
-                "{} ({}): {})",
-                reinterpret_cast<const char*>(state_name),
-                native_error,
-                reinterpret_cast<const char*>(message)
-            );
-            full_msg += "\n" + curr_msg;
-            m_on_message.process(curr_msg);
-//            if (std::strncmp(reinterpret_cast<const char*>(state_name), "01004", SQL_SQLSTATE_SIZE))
-//                throw ...
+            SQLTCHAR    message[MAX_MESSAGE_LEN + 1] = { };
+            SQLTCHAR    state_name[SQL_SQLSTATE_SIZE + 1] = { };
+            SQLSMALLINT len;
+            switch (handle_type)
+            {
+            case SQL_HANDLE_ENV:
+            case SQL_HANDLE_DBC:
+            case SQL_HANDLE_STMT:
+                ret = SQLError(m_env, m_dbc, handle, state_name, &native_error, message, MAX_MESSAGE_LEN - 1, &len);
+                break;
+            default:
+                throw stdac::exception(strutils::format("Unsupported SQLHANDLE type: {}", handle_type));
+                break;
+            }
+            if (SQL_SUCCEEDED(ret))
+            {
+                std::string curr_msg = strutils::format(
+                    "{} ({}): {})",
+                    strcvt::wstring_to_utf8(uc_to_wstring(state_name, SQL_SQLSTATE_SIZE)),
+                    native_error,
+                    strcvt::wstring_to_utf8(uc_to_wstring(message, len))
+                );
+                full_msg += "\n" + curr_msg;
+                m_on_message.process(curr_msg);
+            }
         }
-    }
-    if (rc == SQL_ERROR)
-    {
-        full_msg = "ODBC call error" + full_msg;
-        throw stdac::database_exception(full_msg, rc);
+        while (ret == SQL_SUCCESS);
+        throw stdac::database_exception(full_msg, native_error);
     }
 }
 
