@@ -14,9 +14,9 @@
 namespace stdac
 {
 
-using sqlwstr_t = std::vector<SQLWCHAR>;
+using sqlwstr_t = std::vector<SQLTCHAR>;
 
-std::wstring uc_to_wstring(const SQLWCHAR* uc, size_t len)
+std::wstring uc_to_wstring(const SQLTCHAR* uc, size_t len)
 {
     if (uc == NULL || len <= 0)
         return std::wstring();
@@ -30,7 +30,7 @@ std::wstring uc_to_wstring(const SQLWCHAR* uc, size_t len)
 
 sqlwstr_t wstring_to_uc(const std::wstring& s)
 {
-    sqlwstr_t uc(s.size());
+    sqlwstr_t uc(s.size() + 1);
     for (size_t i = 0; i < s.size(); ++i)
     {
         uc[i] = s[i];
@@ -50,7 +50,8 @@ struct SQLStatementHandle
     ~SQLStatementHandle()
     {
         if (handle != NULL)
-            SQLFreeStmt(handle, SQL_CLOSE);
+            SQLFreeStmt(handle, SQL_DROP);
+        handle = NULL;
     }
     SQLHSTMT handle;
 };
@@ -131,14 +132,15 @@ void mssql_data_provider::internal_close()
 {
     try
     {
+        if (m_dbc)
+        {
+            SQLFreeConnect(m_dbc);
+            m_dbc = NULL;
+        }
         if (m_env)
         {
-            try_odbc_call(
-                [&]() { return SQLFreeHandle(SQL_HANDLE_ENV, m_env); },
-                m_env,
-                SQL_HANDLE_ENV
-            );
-            m_env = NULL;
+           SQLFreeEnv(m_env);
+           m_env = NULL;
         }
         m_connection_state = connection_state_t::cs_closed;
     }
@@ -186,8 +188,8 @@ void mssql_data_provider::execute(const std::string& cmd_text)
 
 strings_t mssql_data_provider::dump_messages(SQLHANDLE& handle, SQLSMALLINT handle_type, SQLINTEGER& last_native_error)
 {
-    const SQLSMALLINT MAX_MESSAGE_LEN = 1024;
-    const SQLSMALLINT MAX_SQLSTATE_SIZE = 10;
+    const SQLSMALLINT MAX_MESSAGE_LEN = 500;
+    const SQLSMALLINT MAX_SQLSTATE_SIZE = SQL_SQLSTATE_SIZE;
     SQLTCHAR message[MAX_MESSAGE_LEN + 1] = { };
     SQLTCHAR state_name[MAX_SQLSTATE_SIZE + 1] = { };
     SQLINTEGER native_error;
@@ -205,14 +207,14 @@ strings_t mssql_data_provider::dump_messages(SQLHANDLE& handle, SQLSMALLINT hand
     };
     if (handle_type == SQL_HANDLE_STMT && handle)
     {
-        while (SQLError(m_env, m_dbc, handle, state_name, &native_error, message, MAX_MESSAGE_LEN, &len) == SQL_SUCCESS)
+        if (SQLError(m_env, m_dbc, handle, state_name, &native_error, message, MAX_MESSAGE_LEN, &len) == SQL_SUCCESS)
         {
             append_msg();
         }
     }
     if (m_dbc)
     {
-        while ( SQLError(m_env, m_dbc, 0, state_name, &native_error, message, MAX_MESSAGE_LEN, &len) == SQL_SUCCESS)
+        while (SQLError(m_env, m_dbc, 0, state_name, &native_error, message, MAX_MESSAGE_LEN, &len) == SQL_SUCCESS)
         {
             append_msg();
         }
@@ -225,17 +227,6 @@ strings_t mssql_data_provider::dump_messages(SQLHANDLE& handle, SQLSMALLINT hand
         }
     }
     last_native_error = native_error;
-//    if (SQL_SUCCEEDED(ret))
-//    {
-//        std::string curr_msg = strutl::format(
-//                "{} ({}): {})",
-//                strcvt::wstring_to_utf8(uc_to_wstring(state_name, SQL_SQLSTATE_SIZE)),
-//                native_error,
-//                strcvt::wstring_to_utf8(uc_to_wstring(message, len))
-//        );
-//        m_on_message.process(curr_msg);
-//        messages.push_back(std::move(curr_msg));
-//    }
     return messages;
 }
 

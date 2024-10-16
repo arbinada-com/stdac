@@ -150,13 +150,11 @@ void TestDatabaseBuilderSQLServer::build()
     cn.open();
     cn.execute(strutl::format("DROP DATABASE IF EXISTS {}", cs_user.database()));
     cn.execute(strutl::format("CREATE DATABASE {}", cs_user.database()));
-    // Creating a contained database user with password
     cn.execute(strutl::format("DROP USER IF EXISTS {}", cs_user.user_name()));
-//    cn.execute(strutl::format(
-//        "CREATE LOGIN {0}",
-//        cs_user.user_name(), cs_user.password()));
-    // IF NOT EXISTS(SELECT 1 FROM master.sys.server_principals WHERE name = '{0}') BEGIN
-    cn.execute(strutl::format("CREATE USER {0} WITH DEFAULT_SCHEMA=dbo, PASSWORD='{1}'", cs_user.user_name(), cs_user.password()));
+    cn.execute(strutl::format(
+        "IF NOT EXISTS(SELECT 1 FROM syslogins WHERE name = '{0}') CREATE LOGIN {0} WITH PASSWORD='{1}'",
+        cs_user.user_name(), cs_user.password()));
+    cn.execute(strutl::format("CREATE USER {0} FOR LOGIN {0}", cs_user.user_name()));
 }
 
 }
