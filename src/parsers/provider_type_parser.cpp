@@ -30,7 +30,7 @@ data_provider_t provider_type_parser::parse(const std::wstring& provider_name)
 
 data_provider_t provider_type_parser::parse(const std::string& provider_name)
 {
-    auto rule = m_rules.find(strutils::to_upper(provider_name));
+    auto rule = m_rules.find(strutl::to_upper(provider_name));
     if (rule != m_rules.end())
         return rule->second;
     return data_provider_t::unknown;

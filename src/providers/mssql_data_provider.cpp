@@ -7,7 +7,6 @@
  */
 
 #include "mssql_data_provider.hpp"
-#include "utils/string_utils.hpp"
 
 #include <locale>
 #include <codecvt>
@@ -36,6 +35,7 @@ sqlwstr_t wstring_to_uc(const std::wstring& s)
     {
         uc[i] = s[i];
     }
+    uc.push_back(0);
     return uc;
 }
 
@@ -79,22 +79,22 @@ std::string mssql_data_provider::make_connection_string(const connection_string_
     // Driver={ODBC Driver 18 for SQL Server};Server=myServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;
     if (cs.driver_name().empty())
         throw stdac::invalid_connection_string_exception("Driver name not specified");
-    std::string result = strutils::format(
+    std::string result = strutl::format(
         "Driver={{{}}};Server={};UID={};",
         cs.driver_name(),
         cs.server_name(),
         cs.user_name()
     );
     if (!cs.database().empty())
-        result += strutils::format("Database={{{}}};", cs.database());
+        result += strutl::format("Database={{{}}};", cs.database());
     else
         result += "Database=master;";
     if (!cs.is_trusted())
-        result += strutils::format("PWD={};", cs.password());
+        result += strutl::format("PWD={};", cs.password());
     else
         throw stdac::not_implemented_exception("trusted connections");
     if (!cs.driver_specifics().empty())
-        result += strutils::format("{};", cs.driver_specifics());
+        result += strutl::format("{};", cs.driver_specifics());
     return result;
 }
 
@@ -164,54 +164,120 @@ void mssql_data_provider::execute(const std::string& cmd_text)
     );
     sqlwstr_t wcmd = wstring_to_uc(strcvt::utf8_to_wstring(cmd_text));
     try_odbc_call(
-        [&]() { return SQLExecDirect(stmt.handle, wcmd.data(), SQL_NTS); },
+        [&]() { return SQLPrepare(stmt.handle, wcmd.data(), SQL_NTS); },
         stmt.handle,
         SQL_HANDLE_STMT
     );
+    SQLRETURN ret = try_odbc_call(
+        [&]() { return SQLExecute(stmt.handle); },
+        stmt.handle,
+        SQL_HANDLE_STMT
+    );
+    switch (ret)
+    {
+    case SQL_NO_DATA:
+    case SQL_SUCCESS_WITH_INFO:
+        break;
+    default:
+        // Fill dataset here
+        break;
+    }
 }
 
-void mssql_data_provider::try_odbc_call(data_provider_func_t func, SQLHANDLE& handle, SQLSMALLINT handle_type)
+strings_t mssql_data_provider::dump_messages(SQLHANDLE& handle, SQLSMALLINT handle_type, SQLINTEGER& last_native_error)
 {
     const SQLSMALLINT MAX_MESSAGE_LEN = 1024;
-    RETCODE rc = func();
-    SQLINTEGER native_error = rc;
-    std::string full_msg;
-    if (!SQL_SUCCEEDED(rc))
+    const SQLSMALLINT MAX_SQLSTATE_SIZE = 10;
+    SQLTCHAR message[MAX_MESSAGE_LEN + 1] = { };
+    SQLTCHAR state_name[MAX_SQLSTATE_SIZE + 1] = { };
+    SQLINTEGER native_error;
+    SQLSMALLINT len;
+    std::vector<std::string> messages;
+    auto append_msg = [&]() {
+        std::string curr_msg = strutl::format(
+                "{} ({}): {})",
+                strcvt::wstring_to_utf8(uc_to_wstring(state_name, MAX_SQLSTATE_SIZE)),
+                native_error,
+                strcvt::wstring_to_utf8(uc_to_wstring(message, len))
+        );
+        m_on_message.process(curr_msg);
+        messages.push_back(std::move(curr_msg));
+    };
+    if (handle_type == SQL_HANDLE_STMT && handle)
     {
-        if (rc == SQL_INVALID_HANDLE)
-            throw stdac::invalid_handle_exception();
-        SQLRETURN ret;
-        do
+        while (SQLError(m_env, m_dbc, handle, state_name, &native_error, message, MAX_MESSAGE_LEN, &len) == SQL_SUCCESS)
         {
-            SQLTCHAR    message[MAX_MESSAGE_LEN + 1] = { };
-            SQLTCHAR    state_name[SQL_SQLSTATE_SIZE + 1] = { };
-            SQLSMALLINT len;
-            switch (handle_type)
+            append_msg();
+        }
+    }
+    if (m_dbc)
+    {
+        while ( SQLError(m_env, m_dbc, 0, state_name, &native_error, message, MAX_MESSAGE_LEN, &len) == SQL_SUCCESS)
+        {
+            append_msg();
+        }
+    }
+    if (m_env)
+    {
+        while (SQLError(m_env, 0, 0, state_name, &native_error, message, MAX_MESSAGE_LEN, &len) == SQL_SUCCESS)
+        {
+            append_msg();
+        }
+    }
+    last_native_error = native_error;
+//    if (SQL_SUCCEEDED(ret))
+//    {
+//        std::string curr_msg = strutl::format(
+//                "{} ({}): {})",
+//                strcvt::wstring_to_utf8(uc_to_wstring(state_name, SQL_SQLSTATE_SIZE)),
+//                native_error,
+//                strcvt::wstring_to_utf8(uc_to_wstring(message, len))
+//        );
+//        m_on_message.process(curr_msg);
+//        messages.push_back(std::move(curr_msg));
+//    }
+    return messages;
+}
+
+RETCODE mssql_data_provider::try_odbc_call(data_provider_func_t func, SQLHANDLE& handle, SQLSMALLINT handle_type)
+{
+    strings_t messages;
+    bool has_error = false;
+    SQLRETURN rc = func();
+    SQLINTEGER native_error = rc;
+    if (rc == SQL_INVALID_HANDLE)
+        throw stdac::invalid_handle_exception();
+    switch (handle_type)
+    {
+    case SQL_HANDLE_ENV:
+    case SQL_HANDLE_DBC:
+        if (!SQL_SUCCEEDED(rc))
+        {
+            has_error = true;
+            messages = dump_messages(handle, handle_type, native_error);
+        }
+        break;
+    case SQL_HANDLE_STMT:
+        if (rc != SQL_NO_DATA)
+        {
+            if (rc == SQL_SUCCESS_WITH_INFO)
             {
-            case SQL_HANDLE_ENV:
-            case SQL_HANDLE_DBC:
-            case SQL_HANDLE_STMT:
-                ret = SQLError(m_env, m_dbc, handle, state_name, &native_error, message, MAX_MESSAGE_LEN - 1, &len);
-                break;
-            default:
-                throw stdac::exception(strutils::format("Unsupported SQLHANDLE type: {}", handle_type));
-                break;
+                dump_messages(handle, handle_type, native_error);
             }
-            if (SQL_SUCCEEDED(ret))
+            else if (rc != SQL_SUCCESS)
             {
-                std::string curr_msg = strutils::format(
-                    "{} ({}): {})",
-                    strcvt::wstring_to_utf8(uc_to_wstring(state_name, SQL_SQLSTATE_SIZE)),
-                    native_error,
-                    strcvt::wstring_to_utf8(uc_to_wstring(message, len))
-                );
-                full_msg += "\n" + curr_msg;
-                m_on_message.process(curr_msg);
+                has_error = true;
+                messages = dump_messages(handle, handle_type, native_error);
             }
         }
-        while (ret == SQL_SUCCESS);
-        throw stdac::database_exception(full_msg, native_error);
+        break;
+    default:
+        throw stdac::exception(strutl::format("Unsupported SQLHANDLE type: {}", handle_type));
+        break;
     }
+    if (has_error)
+        throw stdac::database_exception(strutl::join(messages, "\n"), native_error);
+    return rc;
 }
 
 /*

@@ -41,7 +41,7 @@ protected:
         string result;
         for (size_t i = 0; i < name.size(); ++i)
         {
-            result = i % 2 == 0 ? strutils::to_lower(name[i]) : strutils::to_upper(name[i]);
+            result = i % 2 == 0 ? strutl::to_lower(name[i]) : strutl::to_upper(name[i]);
         }
         return result;
     }
@@ -56,7 +56,7 @@ TEST_F(NamedCollectionTest, Read)
         dbvariant& value = m_values[i];
         EXPECT_EQ(vars[name], value) << "Name: " << name;
         EXPECT_NE(vars.find(name), vars.cend());
-        name = strutils::to_upper(name);
+        name = strutl::to_upper(name);
         EXPECT_EQ(vars[name], value) << "Name: " << name;
         vars_t::const_iterator it21 = vars.find(name);
         EXPECT_NE(it21, vars.cend());
@@ -74,7 +74,7 @@ TEST_F(NamedCollectionTest, ReadCaseSensitive)
         dbvariant& value = m_values[i];
         EXPECT_EQ(vars[name], value) << "Name: " << name;
         EXPECT_NE(vars.find(name), vars.cend());
-        name = strutils::to_upper(name);
+        name = strutl::to_upper(name);
         EXPECT_EQ(vars.find(name), vars.cend());
     }
 }

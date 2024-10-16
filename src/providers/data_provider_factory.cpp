@@ -26,7 +26,7 @@ data_provider_sptr_t data_provider_factory::create(const connection_string_data&
         return std::make_shared<mssql_data_provider>(cs);
     default:
         throw stdac::exception(
-            strutils::format("Unsupported data provider type: {} ({})",
+            strutl::format("Unsupported data provider type: {} ({})",
                              provider_type_parser::to_name(cs.provider_type()),
                              static_cast<int>(cs.provider_type()))
         );

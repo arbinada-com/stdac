@@ -53,7 +53,7 @@ std::string connection_string_parser::accept_name(const std::string& s, size_t& 
     std::string name;
     while (pos < s.size() && s[pos] != '=')
         name += s[pos++];
-    return strutils::rtrim(name);
+    return strutl::rtrim(name);
 }
 
 std::string connection_string_parser::accept_value(const std::string& s, size_t& pos)
@@ -81,7 +81,7 @@ std::string connection_string_parser::accept_value(const std::string& s, size_t&
     }
     if (value.empty())
         throw stdac::invalid_connection_string_exception("Value expected", pos);
-    return strutils::rtrim(value);
+    return strutl::rtrim(value);
 }
 
 connection_string_data connection_string_parser::parse(const std::string& cs)
@@ -101,11 +101,11 @@ connection_string_data connection_string_parser::parse(const std::string& cs)
             throw stdac::invalid_connection_string_exception("Name expected", pos);
         skip_whitespaces(cs, pos);
         std::string value = accept_value(cs, pos);
-        auto rule_it = m_rules.find(strutils::to_upper(name));
+        auto rule_it = m_rules.find(strutl::to_upper(name));
         if (rule_it != m_rules.end())
             rule_it->second(value, data);
         else
-            throw stdac::invalid_connection_string_exception(strutils::format("Unknown_parameter '{}'", name));
+            throw stdac::invalid_connection_string_exception(strutl::format("Unknown_parameter '{}'", name));
     }
     if (data.provider_type() == data_provider_t::unknown)
         throw stdac::invalid_connection_string_exception("Unspecified data provider");
@@ -120,7 +120,7 @@ int connection_string_parser::parse_value_int(const std::string& value)
     }
     catch(...)
     {
-        throw stdac::invalid_connection_string_exception(strutils::format("Invalid parameter value '{}'", value));
+        throw stdac::invalid_connection_string_exception(strutl::format("Invalid parameter value '{}'", value));
     }
 }
 

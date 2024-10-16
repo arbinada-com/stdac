@@ -34,7 +34,7 @@ protected:
         connection cn(GetConnStrUser());
         cn.open();
         string table_name = m_name_gen.GetUniqueTableName();
-        string sql = strutils::format("CREATE TABLE {} (id int NOT NULL)", table_name);
+        string sql = strutl::format("CREATE TABLE {} (id int NOT NULL)", table_name);
         cn.execute(sql);
     }
 };

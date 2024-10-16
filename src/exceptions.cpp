@@ -15,18 +15,18 @@ exception::exception(const std::string& msg)
  * invalid_connection_string_exception
  */
 invalid_connection_string_exception::invalid_connection_string_exception(const std::string& msg)
-    : stdac::exception(strutils::format("Invalid connection string. {}", msg))
+    : stdac::exception(strutl::format("Invalid connection string. {}", msg))
 {}
 
 invalid_connection_string_exception::invalid_connection_string_exception(const std::string& msg, const size_t pos)
-    : stdac::exception(strutils::format("[Pos {}]: Invalid connection string. {}", pos, msg))
+    : stdac::exception(strutl::format("[Pos {}]: Invalid connection string. {}", pos, msg))
 {}
 
 /*
  * out_of_range_exception
  */
 out_of_range_exception::out_of_range_exception(int64_t index, size_t size)
-    : stdac::exception(strutils::format("Index {} is out of range. Size: {}", index, size))
+    : stdac::exception(strutl::format("Index {} is out of range. Size: {}", index, size))
 {}
 
 /*
@@ -40,7 +40,7 @@ connection_not_open_exception::connection_not_open_exception()
  * database_exception
  */
 database_exception::database_exception(const std::string& msg, const int native_error)
-    : stdac::exception(strutils::format("Error: {}\nNative error: {}", msg, native_error)),
+    : stdac::exception(strutl::format("Error: {}\nNative error: {}", msg, native_error)),
       m_native_error(native_error)
 {}
 

@@ -13,11 +13,11 @@ namespace stdac::meta
  * Exceptions
  */
 column_not_found_exception::column_not_found_exception(const std::string& name)
-    : stdac::exception(strutils::format("Column not found: {}", name))
+    : stdac::exception(strutl::format("Column not found: {}", name))
 {}
 
 duplicate_column_exception::duplicate_column_exception(const std::string& name)
-    : stdac::exception(strutils::format("Duplicate column name: {}", name))
+    : stdac::exception(strutl::format("Duplicate column name: {}", name))
 {}
 
 /*
@@ -118,7 +118,7 @@ columns::const_iterator columns::find(const std::string &name) const noexcept(tr
     return std::find_if(
         m_cols.begin(),
         m_cols.end(),
-        [&name](const column_ptr_t& col) { return strutils::equal_ci(col->name(), name); }
+        [&name](const column_ptr_t& col) { return strutl::equal_ci(col->name(), name); }
     );
 }
 

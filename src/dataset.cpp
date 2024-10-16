@@ -154,7 +154,7 @@ cols_values_size_diff_exception::cols_values_size_diff_exception(
     meta::columns::size_type cols_size, values_t::size_type values_size
 )
     : stdac::exception(
-          strutils::format("The count of columns {} is not the same as the count of specified values {}",
+          strutl::format("The count of columns {} is not the same as the count of specified values {}",
                            cols_size, values_size)
           )
 {}

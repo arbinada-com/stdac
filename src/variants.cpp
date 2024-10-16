@@ -19,14 +19,14 @@ bad_dbvariant_access::bad_dbvariant_access(const std::string& message)
  * bad_dbvariant_convertion
  */
 bad_dbvariant_convertion::bad_dbvariant_convertion(const std::type_info& from_type, const std::type_info& to_type)
-    : bad_dbvariant_access(strutils::format("Invalid convertion from type {} to {}", from_type.name(), to_type.name()))
+    : bad_dbvariant_access(strutl::format("Invalid convertion from type {} to {}", from_type.name(), to_type.name()))
 {}
 
 /*
  * bad_dbvariant_comparison
  */
 bad_dbvariant_comparison::bad_dbvariant_comparison(const std::type_info& type1, const std::type_info& type2)
-    : bad_dbvariant_access(strutils::format("Invalid comparison between values of type {} with {}", type1.name(), type2.name()))
+    : bad_dbvariant_access(strutl::format("Invalid comparison between values of type {} with {}", type1.name(), type2.name()))
 {}
 
 /*
@@ -97,7 +97,7 @@ bool dbvariant::as_bool() const
         {
             if (v.size() > 3 && v.size() < 6)
             {
-                std::string vlc = strutils::to_lower(v);
+                std::string vlc = strutl::to_lower(v);
                 if (vlc == "true") return true;
                 if (vlc == "false") return false;
             }

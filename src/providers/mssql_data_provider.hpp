@@ -11,6 +11,7 @@
 #include <sqlext.h>
 #include "stdac/exceptions.hpp"
 #include "data_provider_intf.hpp"
+#include "utils/string_utils.hpp"
 
 
 namespace stdac
@@ -35,9 +36,8 @@ private:
     void deallocate_handle(SQLHANDLE& handle, SQLSMALLINT handle_type);
     void internal_close();
 private:
-//    void try_odbc_call(data_provider_func_t func);
-//    void try_odbc_call(data_provider_func_t func, SQLHSTMT& handle);
-    void try_odbc_call(data_provider_func_t func, SQLHANDLE& handle, SQLSMALLINT handle_type);
+    strings_t dump_messages(SQLHANDLE& handle, SQLSMALLINT handle_type, SQLINTEGER& last_native_error);
+    RETCODE try_odbc_call(data_provider_func_t func, SQLHANDLE& handle, SQLSMALLINT handle_type);
 private:
     SQLHENV m_env = NULL;
     SQLHDBC m_dbc = NULL;

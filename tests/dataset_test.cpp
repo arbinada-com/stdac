@@ -32,10 +32,10 @@ protected:
     void check(datarow& row) {
         for (meta::columns::size_type i = 0; i < row.size(); i++)
         {
-            EXPECT_EQ(row.columns(i).name(), m_col_names[i]) << strutils::format("Col: {}", i);
-            EXPECT_EQ(row.fields(row.columns(i).name()).value(), m_values[i]) << strutils::format("Col: {}", i);
-            EXPECT_EQ(row.fields(i).value(), m_values[i]) << strutils::format("Col: {}", i);
-            EXPECT_EQ(row[i].value(), m_values[i]) << strutils::format("Col: {}", i);
+            EXPECT_EQ(row.columns(i).name(), m_col_names[i]) << strutl::format("Col: {}", i);
+            EXPECT_EQ(row.fields(row.columns(i).name()).value(), m_values[i]) << strutl::format("Col: {}", i);
+            EXPECT_EQ(row.fields(i).value(), m_values[i]) << strutl::format("Col: {}", i);
+            EXPECT_EQ(row[i].value(), m_values[i]) << strutl::format("Col: {}", i);
         }
     };
 };
@@ -55,7 +55,7 @@ protected:
         ASSERT_EQ(ds.columns().size(), m_col_names.size());
         for (meta::columns::size_type i = 0; i < ds.columns().size(); i++)
         {
-            EXPECT_EQ(ds.columns(i).name(), m_col_names[i]) << strutils::format("Col: {}", i);
+            EXPECT_EQ(ds.columns(i).name(), m_col_names[i]) << strutl::format("Col: {}", i);
         }
         ASSERT_EQ(ds.size(), m_values.size());
         size_t i = 0;
@@ -65,7 +65,7 @@ protected:
             const auto& row = *it;
             for (size_t j = 0; j < expected_row_values.size(); ++j)
             {
-                EXPECT_EQ(expected_row_values[j], row[j].value()) << strutils::format("Row: {}, col: {}", i, j);
+                EXPECT_EQ(expected_row_values[j], row[j].value()) << strutl::format("Row: {}, col: {}", i, j);
             }
         }
     }

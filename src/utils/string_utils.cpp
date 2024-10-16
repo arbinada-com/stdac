@@ -13,7 +13,7 @@ namespace stdac
 /*
  * strutils
  */
-bool strutils::equal_ci(const std::string& s1, const std::string& s2)
+bool strutl::equal_ci(const std::string& s1, const std::string& s2)
 {
     if (s1.size() != s2.size())
         return false;
@@ -23,13 +23,13 @@ bool strutils::equal_ci(const std::string& s1, const std::string& s2)
     return true;
 }
 
-std::string strutils::ltrim(std::string s)
+std::string strutl::ltrim(std::string s)
 {
     ltrim_inplace(s);
     return s;
 }
 
-void strutils::ltrim_inplace(std::string& s)
+void strutl::ltrim_inplace(std::string& s)
 {
     s.erase(
         s.begin(),
@@ -38,13 +38,13 @@ void strutils::ltrim_inplace(std::string& s)
 }
 
 
-std::string strutils::rtrim(std::string s)
+std::string strutl::rtrim(std::string s)
 {
     rtrim_inplace(s);
     return s;
 }
 
-void strutils::rtrim_inplace(std::string& s)
+void strutl::rtrim_inplace(std::string& s)
 {
     s.erase(
         std::find_if(s.rbegin(), s.rend(), [](unsigned char ch) { return !std::isspace(ch); }).base(),
@@ -53,52 +53,67 @@ void strutils::rtrim_inplace(std::string& s)
 }
 
 
-std::string strutils::trim(std::string s)
+std::string strutl::trim(std::string s)
 {
     trim_inplace(s);
     return s;
 }
 
-void strutils::trim_inplace(std::string& s)
+void strutl::trim_inplace(std::string& s)
 {
     ltrim_inplace(s);
     rtrim_inplace(s);
 }
 
-std::string strutils::to_lower(std::string s)
+std::string strutl::to_lower(std::string s)
 {
     to_lower_inplace(s);
     return s;
 }
 
-char strutils::to_lower(char c)
+char strutl::to_lower(char c)
 {
     std::string s(1, c);
     to_lower_inplace(s);
     return s.front();
 }
 
-void strutils::to_lower_inplace(std::string& s)
+void strutl::to_lower_inplace(std::string& s)
 {
     std::for_each(s.begin(), s.end(), [&](char& ch) { ch = std::tolower(ch); });
 }
 
-std::string strutils::to_upper(std::string s)
+std::string strutl::to_upper(std::string s)
 {
     to_upper_inplace(s);
     return s;
 }
 
-char strutils::to_upper(char c)
+char strutl::to_upper(char c)
 {
     std::string s(1, c);
     to_upper_inplace(s);
     return s.front();
 }
 
-void strutils::to_upper_inplace(std::string& s)
+void strutl::to_upper_inplace(std::string& s)
 {
     std::for_each(s.begin(), s.end(), [&](char& ch) { ch = std::toupper(ch); });
+}
+
+std::string strutl::join(const strings_t& ss, const std::string& delimiter)
+{
+    bool is_first = true;
+    std::string result;
+    for (const std::string& s : ss)
+    {
+        if (is_first)
+            is_first = false;
+        else
+            result += delimiter;
+        result += s;
+    }
+    return result;
 }
 
 /*

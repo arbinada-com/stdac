@@ -59,8 +59,8 @@ TEST_F(MetadataTest, Columns)
         const auto it = cols.find(col_name);
         ASSERT_FALSE(it == cols.cend());
         EXPECT_EQ((*it)->name(), col_name);
-        EXPECT_FALSE(cols.find(strutils::to_lower(col_name)) == cols.cend());
-        EXPECT_FALSE(cols.find(strutils::to_upper(col_name)) == cols.cend());
+        EXPECT_FALSE(cols.find(strutl::to_lower(col_name)) == cols.cend());
+        EXPECT_FALSE(cols.find(strutl::to_upper(col_name)) == cols.cend());
         const meta::column col = cols.get_by_name(col_name);
         EXPECT_EQ(col.name(), col_name);
         //

@@ -47,7 +47,7 @@ public:
                         [&](const ExecStatusType expected_status) { return expected_status == status_type; }
             );
             if (!as_expected)
-                throw stdac::database_exception(strutils::format("Unexpected result type: {}", to_string(status_type)));
+                throw stdac::database_exception(strutl::format("Unexpected result type: {}", to_string(status_type)));
         }
     }
 

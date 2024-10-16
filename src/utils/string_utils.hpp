@@ -4,12 +4,15 @@
  */
 #pragma once
 #include <string>
+#include <vector>
 #include <fmt/format.h>
 
 namespace stdac
 {
 
-class strutils
+using strings_t = std::vector<std::string>;
+
+class strutl
 {
 public:
     //
@@ -34,6 +37,8 @@ public:
     static std::string to_upper(std::string s);
     static char        to_upper(char c);
     static void        to_upper_inplace(std::string& s);
+    //
+    static std::string join(const strings_t& ss, const std::string& delimiter);
 };
 
 class strcvt

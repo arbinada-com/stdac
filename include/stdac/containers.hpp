@@ -22,7 +22,7 @@ class value_not_found_exception : public stdac::exception
 {
 public:
     value_not_found_exception(const std::string& name)
-        : stdac::exception(strutils::format("Value not found. Name: {}", name))
+        : stdac::exception(strutl::format("Value not found. Name: {}", name))
     {}
 };
 
@@ -78,7 +78,7 @@ public:
         }
     }
 protected:
-    name_t make_key(const name_t& name) { return m_ignore_case ? strutils::to_lower(name) : name; }
+    name_t make_key(const name_t& name) { return m_ignore_case ? strutl::to_lower(name) : name; }
 protected:
     data_t m_data;
     bool   m_ignore_case = true;
@@ -167,7 +167,7 @@ public:
     {
         auto name_it = m_index.find(to_key(name));
         if (name_it == m_index.end())
-            throw stdac::exception(strutils::format("Item not found. Name: {}", name));
+            throw stdac::exception(strutl::format("Item not found. Name: {}", name));
         auto data_it = name_it->second;
         m_index.erase(name_it);
         return iterator_wrapper(m_data.erase(data_it));
@@ -194,7 +194,7 @@ public:
     {
         std::string name = (*obj.*IndexByFunc)();
         if (contains(name))
-            throw stdac::exception(strutils::format("Duplicate name: {}", name));
+            throw stdac::exception(strutl::format("Duplicate name: {}", name));
         m_index.insert({ to_key(name), m_data.insert(m_data.end(), std::move(obj)) });
     }
 
@@ -219,7 +219,7 @@ private:
     std::string to_key(const std::string& name) const
     {
         if (m_ignore_case)
-            return strutils::to_upper(name);
+            return strutl::to_upper(name);
         return name;
     }
 

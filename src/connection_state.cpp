@@ -46,7 +46,7 @@ std::string connection_state::name() const
 
 std::string connection_state::to_string() const
 {
-    return strutils::format("{} ({})", name(), static_cast<int>(m_value));
+    return strutl::format("{} ({})", name(), static_cast<int>(m_value));
 }
 
 /*

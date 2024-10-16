@@ -23,7 +23,7 @@ std::atomic<int> NameGenerator::m_counter = 1;
 
 std::string NameGenerator::GetUniqueName(const std::string& format) const
 {
-    return strutils::format(format, m_counter++);
+    return strutl::format(format, m_counter++);
 }
 
 std::string NameGenerator::GetUniqueTableName() const
@@ -136,10 +136,10 @@ void TestDatabaseBuilderPostgres::build()
     connection_string_data cs_user = connection_string_parser().parse(DacFixture::GetConnStrUser(m_conf, m_provider_type));
     ASSERT_FALSE(cs_user.database().empty()) << "Test database not specified";
     cn.open();
-    cn.execute(strutils::format("DROP DATABASE IF EXISTS {}", cs_user.database()));
-    cn.execute(strutils::format("DROP ROLE IF EXISTS {}", cs_user.user_name()));
-    cn.execute(strutils::format("CREATE ROLE {} LOGIN PASSWORD '{}'", cs_user.user_name(), cs_user.password()));
-    cn.execute(strutils::format("CREATE DATABASE {} WITH OWNER = {}", cs_user.database(), cs_user.user_name()));
+    cn.execute(strutl::format("DROP DATABASE IF EXISTS {}", cs_user.database()));
+    cn.execute(strutl::format("DROP ROLE IF EXISTS {}", cs_user.user_name()));
+    cn.execute(strutl::format("CREATE ROLE {} LOGIN PASSWORD '{}'", cs_user.user_name(), cs_user.password()));
+    cn.execute(strutl::format("CREATE DATABASE {} WITH OWNER = {}", cs_user.database(), cs_user.user_name()));
 }
 
 void TestDatabaseBuilderSQLServer::build()
@@ -148,14 +148,15 @@ void TestDatabaseBuilderSQLServer::build()
     connection_string_data cs_user = connection_string_parser().parse(DacFixture::GetConnStrUser(m_conf, m_provider_type));
     ASSERT_FALSE(cs_user.database().empty()) << "Test database not specified";
     cn.open();
-    cn.execute(strutils::format("DROP DATABASE IF EXISTS {}", cs_user.database()));
-    cn.execute(strutils::format("CREATE DATABASE {}", cs_user.database()));
+    cn.execute(strutl::format("DROP DATABASE IF EXISTS {}", cs_user.database()));
+    cn.execute(strutl::format("CREATE DATABASE {}", cs_user.database()));
     // Creating a contained database user with password
-    cn.execute(strutils::format("DROP USER IF EXISTS {}", cs_user.user_name()));
-    cn.execute(strutils::format(
-        "IF NOT EXISTS(SELECT 1 FROM master.sys.server_principals WHERE name = '{0}') CREATE LOGIN {0} WITH PASSWORD='{1}'",
-        cs_user.user_name(), cs_user.password()));
-    cn.execute(strutils::format("CREATE USER {0} FOR LOGIN {0} WITH DEFAULT_SCHEMA=dbo ", cs_user.user_name()));
+    cn.execute(strutl::format("DROP USER IF EXISTS {}", cs_user.user_name()));
+//    cn.execute(strutl::format(
+//        "CREATE LOGIN {0}",
+//        cs_user.user_name(), cs_user.password()));
+    // IF NOT EXISTS(SELECT 1 FROM master.sys.server_principals WHERE name = '{0}') BEGIN
+    cn.execute(strutl::format("CREATE USER {0} WITH DEFAULT_SCHEMA=dbo, PASSWORD='{1}'", cs_user.user_name(), cs_user.password()));
 }
 
 }

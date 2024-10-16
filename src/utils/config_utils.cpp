@@ -102,7 +102,7 @@ bool config_store::value_exists(const config_item_name& name)
 
 std::string config_store::to_key(const std::string& name)
 {
-    return strutils::to_lower(name);
+    return strutl::to_lower(name);
 }
 
 
@@ -110,7 +110,7 @@ std::string config_store::to_key(const std::string& name)
  * config_store_exception
  */
 config_store_exception::config_store_exception(const std::string& msg_fmt, const config_item_name& name)
-    : stdac::exception(strutils::format(msg_fmt, name.full_name()))
+    : stdac::exception(strutl::format(msg_fmt, name.full_name()))
 {}
 
 
@@ -131,8 +131,8 @@ void config_reader::read_stream(std::istream& src)
     while (std::getline(src, line))
     {
         line_num++;
-        line = strutils::trim(line);
-        strutils::ltrim_inplace(line);
+        line = strutl::trim(line);
+        strutl::ltrim_inplace(line);
         if (line.empty() || m_line_comments.find(line[0]) != m_line_comments.end())
             continue;
         if (line[0] == '[')
@@ -144,16 +144,16 @@ void config_reader::read_stream(std::istream& src)
         std::size_t pos = line.find(m_value_delimiter);
         if (pos != std::string::npos)
         {
-            std::string key = strutils::rtrim(line.substr(0, pos));
+            std::string key = strutl::rtrim(line.substr(0, pos));
             if (key.empty())
-                throw stdac::exception(strutils::format("Parameter name is empty. Line: {}", line_num));
+                throw stdac::exception(strutl::format("Parameter name is empty. Line: {}", line_num));
             config_item_name name(section_name, key);
-            std::string s = strutils::ltrim(line.substr(pos + 1));
+            std::string s = strutl::ltrim(line.substr(pos + 1));
             if (s.size() > 0)
             {
-                if (strutils::equal_ci(s, "true"))
+                if (strutl::equal_ci(s, "true"))
                     m_store.set_value(name, true);
-                else if (strutils::equal_ci(s, "false"))
+                else if (strutl::equal_ci(s, "false"))
                     m_store.set_value(name, false);
                 else
                 {
@@ -191,7 +191,7 @@ void config_reader::read_file(const std::string& filename)
 {
     std::ifstream src(filename);
     if (!src.is_open())
-        throw stdac::exception(strutils::format("Unable to open file: {}", filename));
+        throw stdac::exception(strutl::format("Unable to open file: {}", filename));
     read_stream(src);
 }
 
