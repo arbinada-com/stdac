@@ -4,6 +4,7 @@ project(stdac LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+SET(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pthread -fpermissive")
 
 function(compile_features target)
     target_compile_features(${target} PUBLIC cxx_std_20)
@@ -126,10 +127,11 @@ target_link_directories(${STDAC_TEST_TARGET_NAME}
 target_link_libraries(${STDAC_TEST_TARGET_NAME}
     PRIVATE
         ${STDAC_LIB_TARGET_NAME}
+        gtest
         pq
         odbc
-        gtest
         fmt
+        pthread
 )
 
 compile_features(${STDAC_TEST_TARGET_NAME})

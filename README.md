@@ -77,6 +77,12 @@ Example (Ubuntu)
     curl https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
     sudo apt-get update
     sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18 unixodbc-dev mssql-tools
+    
+* FreeTDS library
+
+Example (Ubuntu)
+
+    sudo apt install freetds-dev freetds-bin
 
 ## Build library only
 

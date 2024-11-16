@@ -155,6 +155,7 @@ void TestDatabaseBuilderSQLServer::build()
         "IF NOT EXISTS(SELECT 1 FROM syslogins WHERE name = '{0}') CREATE LOGIN {0} WITH PASSWORD='{1}'",
         cs_user.user_name(), cs_user.password()));
     cn.execute(strutl::format("CREATE USER {0} FOR LOGIN {0}", cs_user.user_name()));
+    cn.execute(strutl::format("CREATE USER {0} FOR LOGIN {0}", cs_user.user_name()));
 }
 
 }

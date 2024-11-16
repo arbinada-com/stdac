@@ -4,15 +4,17 @@
  */
 #pragma once
 
-#define UNICODE
-
 #include <memory>
-#include <sql.h>
-#include <sqlext.h>
 #include "stdac/exceptions.hpp"
 #include "data_provider_intf.hpp"
 #include "utils/string_utils.hpp"
 
+//#include <sqlfront.h>
+//#include <sqldb.h>
+
+#define UNICODE
+#include <sql.h>
+#include <sqlext.h>
 
 namespace stdac
 {
@@ -36,11 +38,12 @@ private:
     void deallocate_handle(SQLHANDLE& handle, SQLSMALLINT handle_type);
     void internal_close();
 private:
-    strings_t dump_messages(SQLHANDLE& handle, SQLSMALLINT handle_type, SQLINTEGER& last_native_error);
+    strings_t dump_messages(RETCODE ret_code, SQLHANDLE& handle, SQLSMALLINT handle_type, SQLINTEGER& last_native_error);
     RETCODE try_odbc_call(data_provider_func_t func, SQLHANDLE& handle, SQLSMALLINT handle_type);
 private:
     SQLHENV m_env = NULL;
     SQLHDBC m_dbc = NULL;
+//    LOGINREC* m_conn = NULL;
 };
 
 /*
