@@ -16,4 +16,7 @@ enum class data_provider_t
     sqlserver  = 700
 };
 
+/* Required for predefined handler signatures when not all params are used */
+template<class T> void ignore_param( const T& ) { }
+
 }

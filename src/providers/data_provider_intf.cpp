@@ -21,9 +21,4 @@ connection_state_t data_provider::connection_state() const
     return m_connection_state;
 }
 
-on_message_event_t& data_provider::on_message()
-{
-    return m_on_message;
-}
-
 }

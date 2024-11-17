@@ -13,15 +13,19 @@ namespace stdac
 
 class postgres_data_provider : public data_provider
 {
-    typedef data_provider base_t;
+    using on_message_event_t = data_provider_event<void, const std::string&>;
+    using base_t = data_provider ;
 public:
     explicit postgres_data_provider(const connection_string_data& cs);
 public: // data_provider interface
     void open() override;
     void close() override;
     void execute(const std::string& cmd_text) override;
+public:
+    on_message_event_t& on_message() { return m_on_message; }
 private:
-    PGconn* m_connection = nullptr;
+    PGconn*            m_connection = nullptr;
+    on_message_event_t m_on_message;
 };
 
 }

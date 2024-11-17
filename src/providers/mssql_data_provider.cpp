@@ -14,6 +14,7 @@
 namespace stdac
 {
 
+/*
 using sqlwstr_t = std::vector<SQLTCHAR>;
 
 std::wstring uc_to_wstring(const SQLTCHAR* uc, size_t len)
@@ -38,31 +39,57 @@ sqlwstr_t wstring_to_uc(const std::wstring& s)
     uc.push_back(0);
     return uc;
 }
+*/
 
 /*
- * ODBC statement handler RAAI
+ * Statement handler RAAI
  */
-struct SQLStatementHandle
+//struct SQLStatementHandle
+//{
+//    SQLStatementHandle()
+//        : handle(NULL)
+//    {}
+//    ~SQLStatementHandle()
+//    {
+//        if (handle != NULL)
+//            SQLFreeStmt(handle, SQL_DROP);
+//        handle = NULL;
+//    }
+//    SQLHSTMT handle;
+//};
+/*
+ * LOgin RAAI
+ */
+struct loginrec_guard
 {
-    SQLStatementHandle()
-        : handle(NULL)
+    loginrec_guard(LOGINREC* loginrec)
+        : m_loginrec(loginrec)
     {}
-    ~SQLStatementHandle()
+    ~loginrec_guard()
     {
-        if (handle != NULL)
-            SQLFreeStmt(handle, SQL_DROP);
-        handle = NULL;
+        if (m_loginrec)
+            dbfreelogin(m_loginrec);
     }
-    SQLHSTMT handle;
+    LOGINREC* rec() const { return m_loginrec; }
+private:
+    LOGINREC* m_loginrec = NULL;
 };
 
 
 /*
  * MS SQL Data provider implementation
  */
+mssql_data_provider::on_message_event_t mssql_data_provider::m_on_message;
+mssql_data_provider::on_message_event_t mssql_data_provider::m_on_error;
+
 mssql_data_provider::mssql_data_provider(const connection_string_data& cs)
     : base_t(cs)
-{}
+{
+    if (dbinit() != SUCCEED)
+        throw stdac::exception("dbinit failed. Cannot allocate an array of TDS_MAX_CONN TDSSOCKET pointers");
+    dberrhandle(err_handler);
+    dbmsghandle(msg_handler);
+}
 
 mssql_data_provider::~mssql_data_provider()
 {
@@ -72,82 +99,70 @@ mssql_data_provider::~mssql_data_provider()
     }
     catch(...)
     {}
+    dbexit();
 }
 
-std::string mssql_data_provider::make_connection_string(const connection_string_data& cs)
+int mssql_data_provider::msg_handler(DBPROCESS* dbproc, DBINT msgno, int msgstate, int severity, char* msgtext, char* srvname, char* procname, int line)
 {
-    //Example:
-    // Driver={ODBC Driver 18 for SQL Server};Server=myServerAddress;Database=myDataBase;UID=myUsername;PWD=myPassword;
-    if (cs.driver_name().empty())
-        throw stdac::invalid_connection_string_exception("Driver name not specified");
-    std::string result = strutl::format(
-        "Driver={{{}}};Server={};UID={};",
-        cs.driver_name(),
-        cs.server_name(),
-        cs.user_name()
-    );
-    if (!cs.database().empty())
-        result += strutl::format("Database={{{}}};", cs.database());
+    ignore_param(dbproc);
+    std::string msg = strutl::format("{}. State {}. Severity {}. {}", msgno, msgstate, severity, msgtext);
+    if (srvname)
+        msg += strutl::format("\nServer: {}", srvname);
+    if (procname)
+        msg += strutl::format("\nProcedure: {}, line {}", procname, line);
+    m_on_message.process(msg);
+    return 0;
+}
+
+int mssql_data_provider::err_handler(DBPROCESS* dbproc, int severity, int dberr, int oserr, char* dberrstr, char* oserrstr)
+{
+    // For server messages, cancel the query and rely on the
+    // message handler to spew the appropriate error messages out.
+    if (dberr == SYBESMSG)
+        return INT_CANCEL;
+    // If the dbprocess is dead or the dbproc is a NULL pointer and
+    // we are not in the middle of logging in, then we need to exit.
+    // We can't do anything from here on out anyway
+    if ((dbproc == NULL) || DBDEAD(dbproc))
+    {
+        if (dberr != SYBECOFL)
+        {
+            throw stdac::database_exception(strutl::format("DB process is not alive. Error! {} ({}) arrived", dberr, dberrstr), 255);
+        }
+    }
+    std::string msg = strutl::format("Error: {}. Severity {}. {}", dberr, severity, dberrstr);
+    if (oserrstr)
+        msg += strutl::format("\nOS error: {}. {}", oserr, oserrstr);
+    if (m_on_message.is_set())
+        m_on_message.process(msg);
     else
-        result += "Database=master;";
-    if (!cs.is_trusted())
-        result += strutl::format("PWD={};", cs.password());
-    else
-        throw stdac::not_implemented_exception("trusted connections");
-    if (!cs.driver_specifics().empty())
-        result += strutl::format("{};", cs.driver_specifics());
-    return result;
+        throw stdac::database_exception(msg, dberr);
+    return INT_CANCEL;
 }
 
 void mssql_data_provider::open()
 {
-    if (SQLAllocHandle(SQL_HANDLE_ENV, NULL, &m_env) != SQL_SUCCESS)
+    loginrec_guard login(dblogin());
+    DBSETLUSER(login.rec(), m_cs.user_name().c_str());
+    DBSETLPWD(login.rec(), m_cs.password().c_str());
+//	DBSETLAPP(login.rec(), m_cs.app_name());
+
+    m_conn = dbopen(login.rec(), m_cs.server_name().c_str());
+    if (!m_cs.database().empty())
     {
-        throw stdac::database_exception("Unable to allocate an environment handle", SQL_ERROR);
+        dbuse(m_conn, m_cs.database().c_str());
     }
-    // Register this as an application that expects 3.x behavior,
-    // you must register something if you use SQLAllocHandle
-    try_odbc_call(
-        [&]() { return SQLSetEnvAttr(m_env, SQL_ATTR_ODBC_VERSION, (SQLPOINTER)SQL_OV_ODBC3_80, SQL_IS_UINTEGER); },
-        m_env,
-        SQL_HANDLE_ENV
-    );
-    // Allocate a connection
-    try_odbc_call(
-        [&]() { return SQLAllocHandle(SQL_HANDLE_DBC, m_env, &m_dbc); },
-        m_env,
-        SQL_HANDLE_ENV
-    );
-    std::string cs = mssql_data_provider::make_connection_string(m_cs);
-    sqlwstr_t wcs = wstring_to_uc(strcvt::utf8_to_wstring(cs));
-    try_odbc_call(
-        [&]() { return SQLDriverConnect(m_dbc, NULL, wcs.data(), SQL_NTSL, NULL, 0, NULL, SQL_DRIVER_NOPROMPT); },
-        m_dbc,
-        SQL_HANDLE_DBC
-    );
     m_connection_state = connection_state_t::cs_open;
 }
 
 void mssql_data_provider::internal_close()
 {
-    try
+    if (m_conn)
     {
-        if (m_dbc)
-        {
-            SQLFreeConnect(m_dbc);
-            m_dbc = NULL;
-        }
-        if (m_env)
-        {
-           SQLFreeEnv(m_env);
-           m_env = NULL;
-        }
-        m_connection_state = connection_state_t::cs_closed;
+        dbclose(m_conn);
+        m_conn = NULL;
     }
-    catch(...)
-    {
-        m_connection_state = connection_state_t::cs_error;
-    }
+    m_connection_state = connection_state_t::cs_closed;
 }
 
 void mssql_data_provider::close()
@@ -158,177 +173,13 @@ void mssql_data_provider::close()
 void mssql_data_provider::execute(const std::string& cmd_text)
 {
     connection_state_t_guard guard(m_connection_state, connection_state_t::cs_executing);
-    SQLStatementHandle stmt;
-    try_odbc_call(
-        [&]() { return SQLAllocHandle(SQL_HANDLE_STMT, m_dbc, &(stmt.handle)); },
-        m_dbc,
-        SQL_HANDLE_DBC
-    );
-    sqlwstr_t wcmd = wstring_to_uc(strcvt::utf8_to_wstring(cmd_text));
-//    try_odbc_call(
-//        [&]() { return SQLPrepare(stmt.handle, wcmd.data(), SQL_NTS); },
-//        stmt.handle,
-//        SQL_HANDLE_STMT
-//    );
-//    SQLRETURN ret = try_odbc_call(
-//        [&]() { return SQLExecute(stmt.handle); },
-//        stmt.handle,
-//        SQL_HANDLE_STMT
-//    );
-    SQLINTEGER last_native_error;
-    RETCODE ret = SQLExecDirect(stmt.handle, wcmd.data(), SQL_NTS);
-    switch (ret)
-    {
-    case SQL_NO_DATA:
-        break;
-    case SQL_SUCCESS_WITH_INFO:
-        dump_messages(ret, stmt.handle, SQL_HANDLE_STMT, last_native_error);
-        break;
-    case SQL_SUCCESS:
-        // Fill dataset here
-        break;
-    case SQL_ERROR:
-    {
-        strings_t messages = dump_messages(ret, stmt.handle, SQL_HANDLE_STMT, last_native_error);
-        throw stdac::database_exception(strutl::join(messages, "\n"), last_native_error);
-    }
-    default:
-        throw stdac::database_exception(strutl::format("Unexpected return code {}", ret), -1);
-    }
+    /* select */
+    RETCODE erc = dbcmd(m_conn, cmd_text.c_str());
+    if (erc != SUCCEED)
+        throw stdac::exception(strutl::format("Could not write \"{}\" to dbcmd()\n", cmd_text));
+    dbsqlexec(m_conn);
 }
 
-#define RC_NOTSUCCESSFUL(rc) ((rc) != SQL_SUCCESS && (rc) != SQL_SUCCESS_WITH_INFO)
-#define RC_SUCCESSFUL(rc) ((rc) == SQL_SUCCESS || (rc) == SQL_SUCCESS_WITH_INFO)
-#define tsizeof(szBuff)		sizeof(szBuff)/sizeof(TCHAR)
-
-strings_t mssql_data_provider::dump_messages(RETCODE ret_code, SQLHANDLE& handle, SQLSMALLINT handle_type, SQLINTEGER& last_native_error)
-{
-    if (ret_code == SQL_INVALID_HANDLE)
-        throw stdac::invalid_handle_exception();
-    SQLWCHAR message[SQL_MAX_MESSAGE_LENGTH] = {};
-    SQLWCHAR state_name[SQL_SQLSTATE_SIZE] = {};
-    SQLINTEGER native_error;
-    SQLSMALLINT len;
-    std::vector<std::string> messages;
-    auto append_msg = [&]() {
-        std::string curr_msg = strutl::format(
-                "{} ({}): {})",
-                strcvt::wstring_to_utf8(uc_to_wstring(state_name, SQL_SQLSTATE_SIZE)),
-                native_error,
-                strcvt::wstring_to_utf8(uc_to_wstring(message, len))
-        );
-        m_on_message.process(curr_msg);
-        messages.push_back(std::move(curr_msg));
-    };
-    /*
-    constexpr SQLSMALLINT MSG_LENGTH = MAX_MESSAGE_LEN / sizeof(message[0]);
-    SQLSMALLINT iRec = 0;
-    RETCODE rcErr = SQL_SUCCESS;
-    rcErr = SQLGetDiagRec(handle_type, handle, iRec, state_name, &native_error, message, tsizeof(message), &len);
-    if (RC_NOTSUCCESSFUL(rcErr))
-    {
-        // Look for all errors on each ODBC handle
-        rcErr = SQLError(m_env, m_dbc, handle, state_name, &native_error, message, MSG_LENGTH, &len);
-    }
-    if (RC_SUCCESSFUL(rcErr))
-        append_msg();
-    while (RC_SUCCESSFUL(rcErr))
-    {
-        rcErr = SQLGetDiagRec(handle_type, handle, ++iRec, state_name, &native_error, message, tsizeof(message), &len);
-        if (RC_NOTSUCCESSFUL(rcErr))
-        {
-            // Look for all errors on each ODBC handle
-            rcErr = SQLError(NULL, m_dbc, NULL, state_name, &native_error, message, MSG_LENGTH, &len);
-        }
-        if (RC_SUCCESSFUL(rcErr))
-            append_msg();
-    }
-    */
-
-    SQLSMALLINT iRec = 0;
-    RETCODE rc = SQL_SUCCESS;
-    SQLLEN numRecs = 0;
-    SQLGetDiagField(SQL_HANDLE_STMT, handle, 0, SQL_DIAG_NUMBER, &numRecs, 0, 0);
-    SQLSMALLINT i = 1;
-    while (i <= numRecs && (rc = SQLGetDiagRec(handle_type, handle, i, state_name, &native_error, message, SQL_MAX_MESSAGE_LENGTH, &len)) != SQL_NO_DATA)
-    {
-        append_msg();
-        i++;
-    }
-//    rc = SQLGetDiagRecW(handle_type, handle, iRec, state_name, &native_error, message, tsizeof(message), &len);
-//    if (RC_SUCCESSFUL(rc))
-//        append_msg();
-//    else
-//        rc = SQLGetDiagRecW(SQL_HANDLE_DBC, m_dbc, iRec, state_name, &native_error, message, tsizeof(message), &len);
-//    rc = SQLError(m_env, m_dbc, handle, state_name, &native_error, message, MAX_MESSAGE_LEN / sizeof(message[0]), &len);
-//    if (RC_SUCCESSFUL(rc))
-//        append_msg();
-    /*
-    if (handle_type == SQL_HANDLE_STMT && handle)
-    {
-        rc = SQLError(m_env, m_dbc, handle, state_name, &native_error, message, MAX_MESSAGE_LEN, &len);
-        if (rc == SQL_SUCCESS)
-        {
-            append_msg();
-        }
-    }
-    if (m_dbc)
-    {
-        while (SQLError(m_env, m_dbc, 0, state_name, &native_error, message, MAX_MESSAGE_LEN, &len) == SQL_SUCCESS)
-        {
-            append_msg();
-        }
-    }
-    if (m_env)
-    {
-        while (SQLError(m_env, 0, 0, state_name, &native_error, message, MAX_MESSAGE_LEN, &len) == SQL_SUCCESS)
-        {
-            append_msg();
-        }
-    }
-*/
-    last_native_error = native_error;
-    return messages;
-}
-
-RETCODE mssql_data_provider::try_odbc_call(data_provider_func_t func, SQLHANDLE& handle, SQLSMALLINT handle_type)
-{
-    strings_t messages;
-    bool has_error = false;
-    SQLRETURN rc = func();
-    SQLINTEGER native_error = rc;
-    switch (handle_type)
-    {
-    case SQL_HANDLE_ENV:
-    case SQL_HANDLE_DBC:
-        if (!SQL_SUCCEEDED(rc))
-        {
-            has_error = true;
-            messages = dump_messages(rc, handle, handle_type, native_error);
-        }
-        break;
-    case SQL_HANDLE_STMT:
-        if (rc != SQL_NO_DATA)
-        {
-            if (rc == SQL_SUCCESS_WITH_INFO)
-            {
-                dump_messages(rc, handle, handle_type, native_error);
-            }
-            else if (rc != SQL_SUCCESS)
-            {
-                has_error = true;
-                messages = dump_messages(rc, handle, handle_type, native_error);
-            }
-        }
-        break;
-    default:
-        throw stdac::exception(strutl::format("Unsupported SQLHANDLE type: {}", handle_type));
-        break;
-    }
-    if (has_error)
-        throw stdac::database_exception(strutl::join(messages, "\n"), native_error);
-    return rc;
-}
 
 /*
  * Provider specific exceptions

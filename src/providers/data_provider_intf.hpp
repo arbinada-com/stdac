@@ -18,9 +18,9 @@ class data_provider_event
 {
 private:
     typedef std::function<Signature(Ax...)> event_handler_func_t;
-    event_handler_func_t m_handler;
+    event_handler_func_t m_handler = nullptr;
 public:
-    void process(Ax... ax)
+    void process(Ax... ax) const
     {
         if (m_handler)
         {
@@ -31,9 +31,11 @@ public:
     {
         m_handler = func;
     }
+    bool is_set() const
+    {
+        return m_handler != nullptr;
+    }
 };
-
-using on_message_event_t = data_provider_event<void, const std::string&>;
 
 
 class data_provider
@@ -53,12 +55,9 @@ public:
 public:
     virtual connection_state_t connection_state() const;
     bool is_open() const;
-public:
-    on_message_event_t& on_message();
 protected:
     connection_state_t     m_connection_state = connection_state_t::cs_closed;
     connection_string_data m_cs;
-    on_message_event_t     m_on_message;
 };
 
 using data_provider_sptr_t = std::shared_ptr<data_provider>;

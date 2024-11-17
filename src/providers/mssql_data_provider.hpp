@@ -9,12 +9,8 @@
 #include "data_provider_intf.hpp"
 #include "utils/string_utils.hpp"
 
-//#include <sqlfront.h>
-//#include <sqldb.h>
-
-#define UNICODE
-#include <sql.h>
-#include <sqlext.h>
+#include <sqlfront.h>
+#include <sqldb.h>
 
 namespace stdac
 {
@@ -24,7 +20,8 @@ using data_provider_func_t = std::function<RETCODE(void)>;
 
 class mssql_data_provider : public data_provider
 {
-    typedef data_provider base_t;
+    using on_message_event_t = data_provider_event<void, const std::string&>;
+    using base_t = data_provider ;
 public:
     explicit mssql_data_provider(const connection_string_data& cs);
     ~mssql_data_provider() override;
@@ -32,18 +29,19 @@ public: // data_provider interface
     void open() override;
     void close() override;
     void execute(const std::string& cmd_text) override;
-public:
-    static std::string make_connection_string(const connection_string_data& cs);
 private:
-    void deallocate_handle(SQLHANDLE& handle, SQLSMALLINT handle_type);
     void internal_close();
 private:
-    strings_t dump_messages(RETCODE ret_code, SQLHANDLE& handle, SQLSMALLINT handle_type, SQLINTEGER& last_native_error);
-    RETCODE try_odbc_call(data_provider_func_t func, SQLHANDLE& handle, SQLSMALLINT handle_type);
+    DBPROCESS* m_conn = NULL;
+// Message handling
+public:
+    static on_message_event_t& on_message() { return m_on_message; }
+    static on_message_event_t& on_error()   { return m_on_error; }
 private:
-    SQLHENV m_env = NULL;
-    SQLHDBC m_dbc = NULL;
-//    LOGINREC* m_conn = NULL;
+    static int msg_handler(DBPROCESS* dbproc, DBINT msgno, int msgstate, int severity, char* msgtext, char* srvname, char* procname, int line);
+    static int err_handler(DBPROCESS* dbproc, int severity, int dberr, int oserr, char* dberrstr, char* oserrstr);
+    static on_message_event_t m_on_message;
+    static on_message_event_t m_on_error;
 };
 
 /*

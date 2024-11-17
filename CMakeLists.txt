@@ -129,7 +129,7 @@ target_link_libraries(${STDAC_TEST_TARGET_NAME}
         ${STDAC_LIB_TARGET_NAME}
         gtest
         pq
-        odbc
+        sybdb
         fmt
         pthread
 )
