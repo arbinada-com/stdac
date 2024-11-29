@@ -111,8 +111,9 @@ void DacFixture::CreateTestDatabase(data_provider_t provider_type)
 
 void DacFixture::LoadConfig()
 {
-    const fs::path config_file_name = "stdac-test.conf";
-    ASSERT_TRUE(fs::exists(config_file_name));
+    std::error_code ec;
+    const fs::path config_file_name = fs::absolute("stdac-test.conf", ec);
+    ASSERT_TRUE(fs::exists(config_file_name)) << "Configuration file not found: " << config_file_name;
     m_conf.clear();
     config_reader reader(m_conf);
     reader.read_file(config_file_name);

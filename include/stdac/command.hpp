@@ -2,15 +2,14 @@
  ST DAC for C++
  (c) 2023-2024 Serguei Tarassov <serge@arbinada.com>
  */
+#pragma once
+
 #include <string>
 #include "stdac/dbtypes.hpp"
 #include "stdac/connection.hpp"
 #include "stdac/variants.hpp"
 #include "stdac/containers.hpp"
 
-
-
-#pragma once
 
 namespace stdac
 {
@@ -48,21 +47,27 @@ public:
 class command
 {
 public:
-    static constexpr char param_prefix = '@';
-public:
     command() = delete;
     explicit command(connection& conn);
     command(connection& conn, const std::string& text);
     command(connection& conn, std::string&& text);
     command(const command&) = delete;
-    command& operator =(const command&) = delete;
     command(command&&) = delete;
+    command& operator =(const command&) = delete;
     command& operator =(command&&) = delete;
 public:
     // Returns the number of rows affected by the last SQL statement executed
     row_count_t affected_rows() const noexcept(true) { return m_affected_rows; }
     row_count_t exec();
+public:
+    char param_prefix() const { return m_param_prefix; }
+    void param_prefix(const char value) { m_param_prefix = value; }
+    const cmd_params& params() const { return m_params; }
+    cmd_params& params() { return m_params; }
 private:
+    std::string apply_params();
+private:
+    char m_param_prefix = '@';
     connection& m_conn;
     cmd_params  m_params;
     row_count_t m_affected_rows = 0;

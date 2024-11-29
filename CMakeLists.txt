@@ -47,6 +47,8 @@ target_sources(${STDAC_LIB_TARGET_NAME}
         src/parsers/numeric_parser.cpp
         src/parsers/provider_type_parser.hpp
         src/parsers/provider_type_parser.cpp
+        src/parsers/sql_param_parser.hpp
+        src/parsers/sql_param_parser.cpp
         src/providers/data_provider_factory.hpp
         src/providers/data_provider_factory.cpp
         src/providers/data_provider_intf.hpp
@@ -107,6 +109,7 @@ target_sources(${STDAC_TEST_TARGET_NAME}
         tests/parsers/connection_string_parser_test.cpp
         tests/parsers/numeric_parser_test.cpp
         tests/parsers/provider_type_parser_test.cpp
+        tests/parsers/sql_param_parser_test.cpp
         tests/utils/config_utils_test.cpp
         tests/utils/locale_utils_test.hpp
         tests/utils/locale_utils_test.cpp

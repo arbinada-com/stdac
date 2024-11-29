@@ -173,10 +173,9 @@ void mssql_data_provider::close()
 void mssql_data_provider::execute(const std::string& cmd_text)
 {
     connection_state_t_guard guard(m_connection_state, connection_state_t::cs_executing);
-    /* select */
     RETCODE erc = dbcmd(m_conn, cmd_text.c_str());
     if (erc != SUCCEED)
-        throw stdac::exception(strutl::format("Could not write \"{}\" to dbcmd()\n", cmd_text));
+        throw stdac::exception(strutl::format("Could not write \"{}\" to dbcmd", cmd_text));
     dbsqlexec(m_conn);
 }
 

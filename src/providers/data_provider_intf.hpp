@@ -17,7 +17,7 @@ template<typename Signature, typename...Ax>
 class data_provider_event
 {
 private:
-    typedef std::function<Signature(Ax...)> event_handler_func_t;
+    using event_handler_func_t = std::function<Signature(Ax...)>;
     event_handler_func_t m_handler = nullptr;
 public:
     void process(Ax... ax) const

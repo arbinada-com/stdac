@@ -350,6 +350,7 @@ MigrationBackup/
 .ionide/
 
 # Project specific
-/bin/
-/obj/
-/tests/stdac-test.conf
+bin/
+obj/
+build/
+tests/stdac-test.conf

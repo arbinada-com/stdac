@@ -37,6 +37,7 @@ protected:
         string sql = strutl::format("CREATE TABLE {} (id int NOT NULL)", table_name);
         cn.execute(sql);
     }
+
 };
 
 /*
@@ -74,7 +75,5 @@ protected:
 TEST_F(SQLServerConnectionTest, OpenAsAdmin) { TestOpen(true); }
 TEST_F(SQLServerConnectionTest, OpenAsUser) { TestOpen(false); }
 TEST_F(SQLServerConnectionTest, Exec) { TestExec(); }
-
-
 
 }

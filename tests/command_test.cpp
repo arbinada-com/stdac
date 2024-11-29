@@ -25,6 +25,14 @@ protected:
         command cmd(cn, sql);
         cmd.exec();
     }
+
+    void TestReader(const std:: string& sql)
+    {
+        connection cn(GetConnStrUser());
+        // string sql = strutl::format("SELECT * FROM {}", table_name);
+        // command cmd(cn, sql);
+        // auto& reader = cmd.execute_reader(sql);
+    }
 };
 
 /*
@@ -43,5 +51,21 @@ protected:
 
 TEST_F(PostgreSQLCommandTest, Exec) { TestExec(); }
 
+/*
+ * SQLServer
+ */
+class SQLServerCommandTest : public CommandFixture
+{
+    typedef CommandFixture base;
+protected:
+    void SetUp() override
+    {
+        m_data_provider_type = data_provider_t::sqlserver;
+        base::SetUp();
+    }
+};
+
+TEST_F(SQLServerCommandTest, Exec) { TestExec(); }
+// TEST_F(SQLServerCommandTest, Reader) { TestReader("SELECT name FROM sys.databases"); }
 
 }
