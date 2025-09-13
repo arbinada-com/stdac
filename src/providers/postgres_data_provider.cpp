@@ -70,17 +70,17 @@ protected:
     {
         switch (value)
         {
-        case PGRES_EMPTY_QUERY: return "PGRES_EMPTY_QUERY";
-        case PGRES_COMMAND_OK: return "PGRES_COMMAND_OK";
-        case PGRES_TUPLES_OK: return "PGRES_TUPLES_OK";
-        case PGRES_COPY_OUT: return "PGRES_COPY_OUT";
-        case PGRES_COPY_IN: return "PGRES_COPY_IN";
-        case PGRES_BAD_RESPONSE: return "PGRES_BAD_RESPONSE";
-        case PGRES_NONFATAL_ERROR: return "PGRES_NONFATAL_ERROR";
-        case PGRES_FATAL_ERROR: return "PGRES_FATAL_ERROR";
-        case PGRES_COPY_BOTH: return "PGRES_COPY_BOTH";
-        case PGRES_SINGLE_TUPLE: return "PGRES_SINGLE_TUPLE";
-        case PGRES_PIPELINE_SYNC: return "PGRES_PIPELINE_SYNC";
+        case PGRES_EMPTY_QUERY     : return "PGRES_EMPTY_QUERY";
+        case PGRES_COMMAND_OK      : return "PGRES_COMMAND_OK";
+        case PGRES_TUPLES_OK       : return "PGRES_TUPLES_OK";
+        case PGRES_COPY_OUT        : return "PGRES_COPY_OUT";
+        case PGRES_COPY_IN         : return "PGRES_COPY_IN";
+        case PGRES_BAD_RESPONSE    : return "PGRES_BAD_RESPONSE";
+        case PGRES_NONFATAL_ERROR  : return "PGRES_NONFATAL_ERROR";
+        case PGRES_FATAL_ERROR     : return "PGRES_FATAL_ERROR";
+        case PGRES_COPY_BOTH       : return "PGRES_COPY_BOTH";
+        case PGRES_SINGLE_TUPLE    : return "PGRES_SINGLE_TUPLE";
+        case PGRES_PIPELINE_SYNC   : return "PGRES_PIPELINE_SYNC";
         case PGRES_PIPELINE_ABORTED: return "PGRES_PIPELINE_ABORTED";
         default:
             return "UNSUPPORTED";
@@ -124,7 +124,7 @@ void postgres_data_provider::execute(const std::string& cmd_text)
     PGresult* res = PQexec(m_connection, cmd_text.c_str());
     try
     {
-        postgres_helper::check_command_result(res, {PGRES_COMMAND_OK});
+        postgres_helper::check_command_result(res, {PGRES_COMMAND_OK, PGRES_TUPLES_OK});
         PQclear(res);
     }
     catch (...)

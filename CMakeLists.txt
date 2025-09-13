@@ -139,6 +139,14 @@ target_link_libraries(${STDAC_TEST_TARGET_NAME}
 
 compile_features(${STDAC_TEST_TARGET_NAME})
 
+include(CTest)
+include(GoogleTest)
+
+# Automatically discover all GoogleTest test cases in the greeter binary
+gtest_discover_tests(${STDAC_TEST_TARGET_NAME}
+    # Optional: specify a WORKING_DIRECTORY or other properties
+)
+
 #
 # Post build actions
 #

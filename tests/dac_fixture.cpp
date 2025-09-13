@@ -137,6 +137,7 @@ void TestDatabaseBuilderPostgres::build()
     connection_string_data cs_user = connection_string_parser().parse(DacFixture::GetConnStrUser(m_conf, m_provider_type));
     ASSERT_FALSE(cs_user.database().empty()) << "Test database not specified";
     cn.open();
+    cn.execute(strutl::format("SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '{}'", cs_user.database()));
     cn.execute(strutl::format("DROP DATABASE IF EXISTS {}", cs_user.database()));
     cn.execute(strutl::format("DROP ROLE IF EXISTS {}", cs_user.user_name()));
     cn.execute(strutl::format("CREATE ROLE {} LOGIN PASSWORD '{}'", cs_user.user_name(), cs_user.password()));
