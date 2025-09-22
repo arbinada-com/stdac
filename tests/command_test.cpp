@@ -16,22 +16,34 @@ class CommandFixture : public DacFixture
 {
     typedef DacFixture base;
 protected:
+    const string table_name = "test_cmd";
+protected:
+    void RecreateTestTable()
+    {
+        connection cn(GetConnStrUser());
+        string sql = strutl::format("DROP TABLE IF EXISTS {}", table_name);
+        cn.open();
+        cn.execute(sql);
+        sql = strutl::format("CREATE TABLE {} (id int NOT NULL)", table_name);
+        cn.execute(sql);
+    }
+protected:
     void TestExec()
     {
         DataWillBeChanged();
+        RecreateTestTable();
+        string sql = strutl::format("DELETE FROM {} WHERE 1 = 1", table_name);
         connection cn(GetConnStrUser());
-        string table_name = m_name_gen.GetUniqueTableName();
-        string sql = strutl::format("CREATE TABLE {} (id int NOT NULL)", table_name);
         command cmd(cn, sql);
         cmd.exec();
     }
 
-    void TestReader(const std:: string& sql)
+    void TestReader()
     {
         connection cn(GetConnStrUser());
-        // string sql = strutl::format("SELECT * FROM {}", table_name);
-        // command cmd(cn, sql);
-        // auto& reader = cmd.execute_reader(sql);
+        string sql = strutl::format("SELECT * FROM {}", table_name);
+        command cmd(cn, sql);
+        auto reader = cmd.execute_reader();
     }
 };
 

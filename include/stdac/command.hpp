@@ -9,6 +9,7 @@
 #include "stdac/connection.hpp"
 #include "stdac/variants.hpp"
 #include "stdac/containers.hpp"
+#include "stdac/reader.hpp"
 
 
 namespace stdac
@@ -59,6 +60,7 @@ public:
     // Returns the number of rows affected by the last SQL statement executed
     row_count_t affected_rows() const noexcept(true) { return m_affected_rows; }
     row_count_t exec();
+    data_reader_ptr_t execute_reader();
 public:
     char param_prefix() const { return m_param_prefix; }
     void param_prefix(const char value) { m_param_prefix = value; }

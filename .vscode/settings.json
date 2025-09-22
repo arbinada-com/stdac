@@ -21,10 +21,6 @@
             }
         ]
     },
-    "gtest-adapter.debugConfig": [
-        "(gdb) Launch"
-    ],
-    "gtest-adapter.supportLocation": true,
     "cmake.buildDirectory": "${workspaceFolder}/bin/debug",
     "files.associations": {
         "cctype": "cpp",
