@@ -5,7 +5,7 @@
 #include "data_provider_factory.hpp"
 #include <memory>
 #include "stdac/exceptions.hpp"
-#include "utils/string_utils.hpp"
+#include "stdac/string_utils.hpp"
 #include "parsers/provider_type_parser.hpp"
 #include "postgres_data_provider.hpp"
 #include "mssql_data_provider.hpp"

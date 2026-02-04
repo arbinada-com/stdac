@@ -4,7 +4,7 @@
  */
 #include "connection_string_parser.hpp"
 #include "stdac/exceptions.hpp"
-#include "utils/string_utils.hpp"
+#include "stdac/string_utils.hpp"
 #include "provider_type_parser.hpp"
 
 namespace stdac

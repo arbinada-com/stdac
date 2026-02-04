@@ -351,6 +351,7 @@ MigrationBackup/
 
 # Project specific
 bin/
-obj/
+objs/
 build/
 tests/stdac-test.conf
+examples/connect/connect

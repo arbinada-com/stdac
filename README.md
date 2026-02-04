@@ -14,20 +14,12 @@ Supported DBMS:
 
 ### FMT library
 
-As GCC/stdlib++ do not support `std::format` yet, you have to install FMT
+As GCC/stdlib++ do not support `std::format` yet, you have to install FMT (version 9.1.0 or later)
 
-* [Insatallation guide](https://fmt.dev/latest/usage.html)
+    sudo apt install libfmt-dev
+
+* [Insatallation guide](https://fmt.dev/latest/get-started/#installation)
 * [GitHub repository](https://github.com/fmtlib/fmt)
-
-Example (static library):
-
-    cd ~/
-    git clone https://github.com/fmtlib/fmt.git
-    mkdir build
-    cd build
-    cmake -DCMAKE_POSITION_INDEPENDENT_CODE=TRUE ..
-    make
-    sudo make install
 
 ### Googletest
 
@@ -55,7 +47,7 @@ PostgreSQL PQ libriry (version 14.9 or later)
 Example:
 
     sudo apt install libpq-dev
-    
+
 #### MySQL
 
 MySQL C++ connector library (version 7.5 or later)
@@ -65,7 +57,7 @@ MySQL C++ connector library (version 7.5 or later)
 Example:
 
     sudo apt install libmysqlcppconn-dev
-    
+
 #### Microsoft SQL Server
 
 * [Install the Microsoft ODBC driver for SQL Server (Linux)](https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server)
@@ -77,7 +69,7 @@ Example (Ubuntu)
     curl https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
     sudo apt-get update
     sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18 unixodbc-dev mssql-tools
-    
+
 * FreeTDS library
 
 Example (Ubuntu)

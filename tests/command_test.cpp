@@ -5,7 +5,7 @@
 #include <gtest/gtest.h>
 #include "dac_fixture.hpp"
 #include "stdac/command.hpp"
-#include "utils/string_utils.hpp"
+#include "stdac/string_utils.hpp"
 
 using namespace std;
 

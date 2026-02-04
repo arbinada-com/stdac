@@ -8,7 +8,8 @@
 #include <list>
 #include <map>
 #include <memory>
-#include "utils/string_utils.hpp"
+#include <exception>
+#include "stdac/string_utils.hpp"
 #include "stdac/exceptions.hpp"
 
 namespace stdac

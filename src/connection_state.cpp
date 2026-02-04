@@ -3,7 +3,7 @@
  (c) 2023-2024 Serguei Tarassov <serge@arbinada.com>
  */
 #include "stdac/connection_state.hpp"
-#include "utils/string_utils.hpp"
+#include "stdac/string_utils.hpp"
 
 
 namespace stdac
@@ -38,6 +38,7 @@ std::string connection_state::name() const
     case_connection_state(cs_executing);
     case_connection_state(cs_fetching);
     case_connection_state(cs_broken);
+    case_connection_state(cs_error);
     }
     return "unknown";
 }

@@ -7,7 +7,7 @@
 #include <string>
 #include <vector>
 #include "stdac/dataset.hpp"
-#include "utils/string_utils.hpp"
+#include "stdac/string_utils.hpp"
 #include "utils/test_utils.hpp"
 
 namespace stdac::test

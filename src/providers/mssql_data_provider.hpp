@@ -7,7 +7,7 @@
 #include <memory>
 #include "stdac/exceptions.hpp"
 #include "data_provider_intf.hpp"
-#include "utils/string_utils.hpp"
+#include "stdac/string_utils.hpp"
 
 #include <sqlfront.h>
 #include <sqldb.h>

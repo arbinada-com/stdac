@@ -3,7 +3,7 @@
  (c) 2023-2024 Serguei Tarassov <serge@arbinada.com>
  */
 #include "stdac/metadata.hpp"
-#include "utils/string_utils.hpp"
+#include "stdac/string_utils.hpp"
 #include <algorithm>
 
 namespace stdac::meta

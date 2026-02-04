@@ -2,7 +2,7 @@
  ST DAC for C++
  (c) 2023-2024 Serguei Tarassov <serge@arbinada.com>
  */
-#include "string_utils.hpp"
+#include "stdac/string_utils.hpp"
 #include <algorithm>
 #include <locale>
 #include <codecvt>

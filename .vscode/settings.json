@@ -91,5 +91,13 @@
         "variant": "cpp",
         "__nullptr": "cpp"
     },
-    "C_Cpp.default.compilerPath": "/usr/bin/g++"
+    "C_Cpp.default.compilerPath": "/usr/bin/g++",
+    "makefile.launchConfigurations": [
+        {
+            "cwd": "${workspaceFolder}/bin",
+            "binaryPath": "${workspaceFolder}/bin/stdac-tests",
+            "binaryArgs": []
+        }
+    ],
+    "makefile.configureOnOpen": false
 }

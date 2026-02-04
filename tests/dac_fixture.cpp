@@ -8,7 +8,7 @@
 #include "stdac/connection.hpp"
 #include "common/connection_strings.hpp"
 #include "parsers/connection_string_parser.hpp"
-#include "utils/string_utils.hpp"
+#include "stdac/string_utils.hpp"
 
 using namespace std;
 namespace fs = std::filesystem;

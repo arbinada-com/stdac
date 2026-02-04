@@ -5,7 +5,7 @@
 #include "config_utils.hpp"
 #include <fstream>
 #include "stdac/exceptions.hpp"
-#include "string_utils.hpp"
+#include "stdac/string_utils.hpp"
 #include "parsers/numeric_parser.hpp"
 
 namespace stdac

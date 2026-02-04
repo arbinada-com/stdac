@@ -3,7 +3,7 @@
  (c) 2023-2024 Serguei Tarassov <serge@arbinada.com>
  */
 #include <gtest/gtest.h>
-#include "utils/config_utils.hpp"
+#include "src/utils/config_utils.hpp"
 #include <vector>
 #include <cstdlib>
 #include <iostream>

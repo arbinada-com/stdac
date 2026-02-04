@@ -7,7 +7,7 @@
 #include "stdac/connection.hpp"
 #include "providers/data_provider_intf.hpp"
 #include "parsers/provider_type_parser.hpp"
-#include "utils/string_utils.hpp"
+#include "stdac/string_utils.hpp"
 
 using namespace std;
 
