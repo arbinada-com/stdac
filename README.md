@@ -60,16 +60,6 @@ Example:
 
 #### Microsoft SQL Server
 
-* [Install the Microsoft ODBC driver for SQL Server (Linux)](https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server)
-* [Download for Windows](https://learn.microsoft.com/en-us/sql/connect/odbc/download-odbc-driver-for-sql-server)
-
-Example (Ubuntu)
-
-    curl https://packages.microsoft.com/keys/microsoft.asc | sudo tee /etc/apt/trusted.gpg.d/microsoft.asc
-    curl https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
-    sudo apt-get update
-    sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18 unixodbc-dev mssql-tools
-
 * FreeTDS library
 
 Example (Ubuntu)
@@ -78,14 +68,18 @@ Example (Ubuntu)
 
 ## Build library only
 
-Build configuration is "Release" by default. Go to `stdac-lib` directory.
+Build configuration is "Debug" by default, add RELEASE=1 to build release version
 
-    mkdir build
-    cd build
-    cmake ..
-    make
+    make clean
+    make stdac RELEASE=1
 
 ## Build with tests
 
-Same as for library but use the `stdac-test` directory
+Build configuration is "Debug" by default
 
+    make clean
+    make
+
+## Build examples
+
+    make examples
