@@ -99,5 +99,11 @@
             "binaryArgs": []
         }
     ],
-    "makefile.configureOnOpen": false
+    "makefile.configureOnOpen": false,
+    "testMate.cpp.test.advancedExecutables": [
+        {
+            "pattern": "${workspaceFolder}/bin/stdac-tests",
+            "cwd": "${workspaceFolder}/bin"
+        }
+    ]
 }

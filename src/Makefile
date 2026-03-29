@@ -28,8 +28,7 @@ SOURCES = command.cpp \
 	parsers/sql_param_parser.cpp \
 	providers/data_provider_factory.cpp \
 	providers/data_provider_intf.cpp \
-	providers/mssql_data_provider.cpp \
-	providers/postgres_data_provider.cpp \
+	$(PROVIDER_SOURCES) \
 	utils/config_utils.cpp \
 	utils/locale_utils.cpp \
 	utils/string_utils.cpp \

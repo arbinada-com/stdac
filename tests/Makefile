@@ -40,6 +40,7 @@ $(BIN_DIR)/$(EXE_NAME): $(OBJECTS)
 	@mkdir -p $(OBJ_DIR)
 	@mkdir -p $(BIN_DIR)
 	$(CXX) $(OBJECTS) $(LDFLAGS) -o $@
+	@cp -n stdac-test.conf $(BIN_DIR)/stdac-test.conf 2>/dev/null || true
 
 $(OBJ_DIR)/%.o: %.cpp
 	@mkdir -p $(dir $@)

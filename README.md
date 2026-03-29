@@ -66,20 +66,42 @@ Example (Ubuntu)
 
     sudo apt install freetds-dev freetds-bin
 
-## Build library only
+## Build
 
-Build configuration is "Debug" by default, add RELEASE=1 to build release version
+| Variable | Values | Default |
+|---|---|---|
+| `RELEASE` | `0` (debug), `1` (release) | `0` |
+| `PROVIDERS` | `ALL`, `POSTGRESQL`, `SQLSERVER`, `MYSQL` (space-separated) | `ALL` |
+
+### Examples
+
+Build everything (library + tests + examples), debug:
+
+    make
+
+Build library only, release:
 
     make clean
     make stdac RELEASE=1
 
-## Build with tests
-
-Build configuration is "Debug" by default
+Build with PostgreSQL provider only:
 
     make clean
-    make
+    make PROVIDERS="POSTGRESQL"
 
-## Build examples
+Build with multiple providers:
+
+    make clean
+    make PROVIDERS="POSTGRESQL SQLSERVER"
+
+Build tests:
+
+    make stdac_tests
+
+Build examples:
 
     make examples
+
+Run tests:
+
+    ./bin/stdac-tests

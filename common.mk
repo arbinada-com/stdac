@@ -10,5 +10,32 @@ else
 	LIB_FILENAME = libstdac.a
 endif
 
-COMMON_CXXFLAGS = -pipe -std=c++20 -pthread -D_REENTRANT -Wall -W -fPIC $(CFG_CXXFLAGS)
-COMMON_LDFLAGS  = -l$(LIBNAME) -lpq -lsybdb -lfmt -lpthread
+# Provider selection: set PROVIDERS="POSTGRESQL SQLSERVER MYSQL" or leave empty for ALL.
+# Example:
+#	make PROVIDERS="POSTGRESQL"
+PROVIDERS ?= ALL
+
+PROVIDER_CXXFLAGS :=
+PROVIDER_LDFLAGS  :=
+PROVIDER_SOURCES  :=
+
+ifneq (,$(filter ALL POSTGRESQL,$(PROVIDERS)))
+PROVIDER_CXXFLAGS += -DSTDAC_PROVIDER_POSTGRESQL
+PROVIDER_LDFLAGS  += -lpq
+PROVIDER_SOURCES  += providers/postgres_data_provider.cpp
+endif
+
+ifneq (,$(filter ALL SQLSERVER,$(PROVIDERS)))
+PROVIDER_CXXFLAGS += -DSTDAC_PROVIDER_SQLSERVER
+PROVIDER_LDFLAGS  += -lsybdb
+PROVIDER_SOURCES  += providers/mssql_data_provider.cpp
+endif
+
+ifneq (,$(filter ALL MYSQL,$(PROVIDERS)))
+PROVIDER_CXXFLAGS += -DSTDAC_PROVIDER_MYSQL
+PROVIDER_LDFLAGS  += -lmysqlcppconn
+PROVIDER_SOURCES  += providers/mysql_data_provider.cpp
+endif
+
+COMMON_CXXFLAGS = -pipe -std=c++20 -pthread -D_REENTRANT -Wall -W -fPIC $(CFG_CXXFLAGS) $(PROVIDER_CXXFLAGS)
+COMMON_LDFLAGS  = -l$(LIBNAME) $(PROVIDER_LDFLAGS) -lfmt -lpthread

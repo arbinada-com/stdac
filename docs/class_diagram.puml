@@ -1,0 +1,519 @@
+@startuml stdac_class_diagram
+title ST DAC — Class Diagram
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype ortho
+hide empty members
+
+' ============================================================
+' Public API
+' ============================================================
+package "Public API (include/stdac)" {
+
+    class connection {
+        - m_impl : unique_ptr<connection_impl>
+        --
+        + connection(conn_str : string)
+        + open()
+        + close()
+        + execute(cmd_text : string)
+        + begin_transaction()
+        + commit_transaction()
+        + rollback_transaction()
+        + cancel()
+        + state() : connection_state_t
+        + connection_string() : string
+    }
+
+    class command {
+        - m_conn : connection&
+        - m_text : string
+        - m_params : cmd_params
+        - m_param_prefix : char
+        - m_affected_rows : row_count_t
+        --
+        + command(conn : connection&)
+        + exec() : row_count_t
+        + execute_reader() : data_reader_ptr_t
+        + params() : cmd_params&
+        + affected_rows() : row_count_t
+        + param_prefix() : char
+    }
+
+    class cmd_params
+    note right of cmd_params : extends named_collection<dbvariant>
+
+    class cmd_param {
+        - m_name : string
+        - m_value : dbvariant
+        --
+        + name() : string
+        + value() : dbvariant&
+        + value(val : dbvariant)
+    }
+
+    class data_reader {
+        - m_cursor : unique_ptr<data_cursor_base>
+        --
+        + read() : bool
+        + data() : datarow&
+        + fetch_rows() : size_t
+        + fetch_rows(n : size_t)
+    }
+
+    abstract class data_cursor_base {
+        # m_ds : dataset
+        # m_curr_row : size_type
+        # m_fetch_rows : atomic_size_t
+        # m_name : string
+        --
+        + {abstract} open()
+        + {abstract} close()
+        + {abstract} read() : bool
+        + data() : datarow&
+        + make_name() : string
+        + name() : string
+    }
+
+    class dbvariant {
+        - m_value : variant<monostate,bool,double,\nint16_t,int32_t,int64_t,string>
+        - m_type : dbvar_t
+        --
+        + {static} null() : dbvariant
+        + is_null() : bool
+        + type() : dbvar_t
+        + as_bool() : bool
+        + as_smallint() : int16_t
+        + as_int() : int32_t
+        + as_bigint() : int64_t
+        + as_float() : double
+        + as_string() : string
+        + clear()
+    }
+
+    enum dbvar_t {
+        vt_null
+        vt_bool
+        vt_float
+        vt_smallint
+        vt_int
+        vt_bigint
+        vt_string
+        vt_object
+    }
+
+    class dataset {
+        - m_cols : columns
+        - m_data : vector<datarow>
+        --
+        + push_back() : datarow&
+        + push_back(vals : values_t) : datarow&
+        + set_columns(cols : columns&&)
+        + columns() : meta::columns&
+        + size() : size_type
+    }
+
+    class datarow {
+        - m_cols : columns&
+        - m_fields : vector<field>
+        --
+        + fields(i : size_type) : field&
+        + fields(name : string) : field&
+        + operator[](i : size_t) : field&
+        + operator[](name : string) : field&
+        + size() : size_type
+    }
+
+    class field {
+        - m_col : meta::column&
+        - m_value : dbvariant
+        --
+        + column() : meta::column&
+        + value() : dbvariant&
+        + value(val : dbvariant)
+        + operator=(val : dbvariant) : field&
+    }
+
+    enum connection_state_t {
+        cs_closed
+        cs_connecting
+        cs_open
+        cs_executing
+        cs_fetching
+        cs_broken
+        cs_error
+    }
+}
+
+' ============================================================
+' Metadata (stdac::meta)
+' ============================================================
+package "Metadata (stdac::meta)" {
+
+    enum sql_type_t {
+        st_unknown
+        st_bigint
+        st_bool
+        st_bytes
+        st_datetime
+        st_decimal
+        st_float
+        st_int
+        st_json
+        st_money
+        st_smallint
+        st_string
+        st_text
+        st_xml
+    }
+
+    class qualified_name {
+        - m_database_name : string
+        - m_schema_name : string
+        - m_object_name : string
+        --
+        + database_name() : string
+        + schema_name() : string
+        + object_name() : string
+    }
+
+    class sql_data_type {
+        - m_sql_type : sql_type_t
+        - m_size : size_t
+        - m_precision : size_t
+        --
+        + sql_type() : sql_type_t
+        + size() : size_t
+        + precision() : size_t
+        + has_size() : bool
+        + has_precision() : bool
+    }
+
+    class column {
+        - m_name : string
+        - m_type : sql_data_type
+        --
+        + name() : string
+    }
+
+    class columns {
+        - m_cols : vector<unique_ptr<column>>
+        --
+        + push_back(col)
+        + find(name : string) : iterator
+        + index_of(name : string) : size_type
+        + get_by_name(name : string) : column&
+        + operator[](i : size_t) : column&
+        + operator[](name : string) : column&
+        + size() : size_type
+        + {static} create_from_names(names) : columns
+    }
+
+    class table {
+        - m_name : qualified_name
+        - m_cols : columns
+        --
+        + table(name : string)
+        + table(name : qualified_name)
+    }
+}
+
+' ============================================================
+' Providers (src/providers)
+' ============================================================
+package "Providers (src/providers)" {
+
+    class connection_string_data {
+        - m_raw_value : string
+        - m_server_name : string
+        - m_database : string
+        - m_user_name : string
+        - m_password : string
+        - m_provider_type : data_provider_t
+        - m_server_port : optional<int>
+        - m_connect_timeout_sec : optional<int>
+        - m_is_trusted : bool
+        - m_max_pool_size : optional<int>
+        - m_min_pool_size : optional<int>
+        --
+        + server_name() : string
+        + database() : string
+        + user_name() : string
+        + password() : string
+        + provider_type() : data_provider_t
+        + is_trusted() : bool
+        + raw_value() : string
+    }
+
+    enum data_provider_t {
+        unknown
+        mysql
+        oracle
+        postgresql
+        sqlserver
+    }
+
+    abstract class data_provider {
+        # m_connection_state : connection_state_t
+        # m_cs : connection_string_data
+        --
+        + {abstract} open()
+        + {abstract} close()
+        + {abstract} execute(sql : string)
+        + connection_state() : connection_state_t
+        + is_open() : bool
+    }
+
+    class postgres_data_provider {
+        - m_connection : PGconn*
+        --
+        + open() override
+        + close() override
+        + execute(sql : string) override
+        + on_message() : on_message_event_t&
+    }
+
+    class mssql_data_provider {
+        - m_conn : DBPROCESS*
+        --
+        + open() override
+        + close() override
+        + execute(sql : string) override
+        + {static} on_message() : on_message_event_t&
+        + {static} on_error() : on_message_event_t&
+    }
+
+    class mysql_data_provider {
+        --
+        + open() override
+        + close() override
+        + execute(sql : string) override
+    }
+
+    class data_provider_factory <<static>> {
+        + {static} create(cs : connection_string_data) : shared_ptr<data_provider>
+    }
+}
+
+' ============================================================
+' Parsers (src/parsers)
+' ============================================================
+package "Parsers (src/parsers)" {
+
+    class connection_string_parser {
+        - DELIMITER : char = ';'
+        - {static} m_rules : map<string, handler>
+        --
+        + parse(cs : string) : connection_string_data
+    }
+
+    class sql_param_parser {
+        - m_param_prefix : char = '@'
+        --
+        + run(sql : string, handler) : string
+        + param_prefix() : char
+        + is_valid_param_char(c : char) : bool
+    }
+
+    class numeric_parser {
+        - m_type : numeric_type
+        - m_value : string
+        --
+        + read_string(s : string) : bool
+        + read_char(c : char) : bool
+        + type() : numeric_type
+        + value() : string
+        + sign_allowed() : bool
+    }
+
+    class provider_type_parser <<static>> {
+        - {static} m_rules : map<string, data_provider_t>
+        --
+        + {static} parse(s : string) : data_provider_t
+        + {static} to_name(t : data_provider_t) : string
+    }
+}
+
+' ============================================================
+' Containers (include/stdac)
+' ============================================================
+package "Containers (include/stdac)" {
+
+    class "named_collection<ValueType>" as named_collection {
+        - m_data : map<string, ValueType>
+        - m_ignore_case : bool
+        --
+        + operator[](name : string) : ValueType&
+        + find(name : string) : iterator
+        + at(name : string) : ValueType&
+        + size() : size_type
+        + clear()
+        # make_key(name : string) : string
+    }
+
+    class "unique_indexed_list<T, IndexByFunc>" as unique_indexed_list {
+        - m_data : list<T>
+        - m_index : map<string, iterator>
+        - m_ignore_case : bool
+        --
+        + contains(name : string) : bool
+        + find(name : string) : iterator
+        + push_back(obj : T)
+        + erase(it) : iterator
+        + front() : T&
+        + back() : T&
+        + size() : size_type
+    }
+}
+
+' ============================================================
+' Utilities (src/utils)
+' ============================================================
+package "Utilities (src/utils)" {
+
+    class strutl <<static>> {
+        + {static} equal_ci(s1, s2 : string) : bool
+        + {static} format(fmt, args...) : string
+        + {static} ltrim(s : string) : string
+        + {static} rtrim(s : string) : string
+        + {static} trim(s : string) : string
+        + {static} to_lower(s : string) : string
+        + {static} to_upper(s : string) : string
+        + {static} join(strs, delim : string) : string
+    }
+
+    class config_store {
+        - m_data : map<string, map<string, dbvariant>>
+        --
+        + get_value(name : config_item_name) : dbvariant
+        + get_value_default(name, default : dbvariant) : dbvariant
+        + set_value(name : config_item_name, val : dbvariant)
+        + value_exists(name : config_item_name) : bool
+        + clear()
+    }
+
+    class config_reader {
+        - m_store : config_store&
+        - m_value_delimiter : string
+        - m_line_comments : set<char>
+        --
+        + read_file(filename : string)
+        + read_stream(stream : istream)
+    }
+
+    class config_item_name {
+        - m_section_name : string
+        - m_value_name : string
+        --
+        + full_name() : string
+        + section_name() : string
+        + value_name() : string
+    }
+}
+
+' ============================================================
+' Exceptions
+' ============================================================
+package "Exceptions" {
+
+    class "std::exception" as std_exception <<std>>
+    class "std::bad_variant_access" as std_bad_variant_access <<std>>
+
+    class exception {
+        - m_msg : string
+        --
+        + message() : string
+        + what() : char*
+    }
+
+    class not_implemented_exception {}
+    class invalid_connection_string_exception {}
+    class out_of_range_exception {}
+    class connection_not_open_exception {}
+    class database_exception {
+        - m_native_error : int
+    }
+    class value_not_found_exception {}
+    class column_not_found_exception {}
+    class duplicate_column_exception {}
+    class cols_values_size_diff_exception {}
+    class config_store_exception {}
+    class invalid_handle_exception {}
+
+    class bad_dbvariant_access {
+        - m_message : string
+        --
+        + message() : string
+    }
+    class bad_dbvariant_convertion {}
+    class bad_dbvariant_comparison {}
+}
+
+' ============================================================
+' RELATIONSHIPS
+' ============================================================
+
+' Exception hierarchy
+std_exception <|-- exception
+exception <|-- not_implemented_exception
+exception <|-- invalid_connection_string_exception
+exception <|-- out_of_range_exception
+exception <|-- connection_not_open_exception
+exception <|-- database_exception
+exception <|-- value_not_found_exception
+exception <|-- column_not_found_exception
+exception <|-- duplicate_column_exception
+exception <|-- cols_values_size_diff_exception
+exception <|-- config_store_exception
+exception <|-- invalid_handle_exception
+std_bad_variant_access <|-- bad_dbvariant_access
+bad_dbvariant_access <|-- bad_dbvariant_convertion
+bad_dbvariant_access <|-- bad_dbvariant_comparison
+
+' Public API
+command "1" o--> "1" connection : references
+command "1" *--> "1" cmd_params : owns
+cmd_params -|> named_collection
+data_reader "1" *--> "1" data_cursor_base : owns
+data_cursor_base "1" *--> "1" dataset : owns
+dataset "1" *--> "1" columns : owns
+dataset "1" *--> "*" datarow : owns
+datarow "1" o--> "1" columns : references
+datarow "1" *--> "*" field : owns
+field "1" o--> "1" column : references
+field "1" *--> "1" dbvariant : contains
+dbvariant ..> dbvar_t : uses
+connection ..> connection_state_t : uses
+
+' Metadata
+columns "1" *--> "*" column : owns
+column "1" *--> "1" sql_data_type : owns
+sql_data_type ..> sql_type_t : uses
+table "1" *--> "1" qualified_name : owns
+table "1" *--> "1" columns : owns
+
+' Providers
+data_provider <|-- postgres_data_provider
+data_provider <|-- mssql_data_provider
+data_provider <|-- mysql_data_provider
+data_provider_factory ..> data_provider : <<creates>>
+data_provider_factory ..> connection_string_data : uses
+data_provider "1" *--> "1" connection_string_data : owns
+connection_string_data ..> data_provider_t : uses
+
+' connection wires to provider via pimpl
+connection ..> data_provider : <<uses via pimpl>>
+
+' Parsers
+connection_string_parser ..> connection_string_data : <<produces>>
+provider_type_parser ..> data_provider_t : <<produces>>
+sql_param_parser ..> command : <<used by>>
+
+' Utilities
+config_reader "1" o--> "1" config_store : uses
+config_reader ..> config_item_name : uses
+config_store ..> config_item_name : uses
+config_store ..> dbvariant : uses
+
+@enduml
