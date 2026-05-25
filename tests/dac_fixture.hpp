@@ -55,6 +55,16 @@ protected:
     data_provider_t     m_provider_type = data_provider_t::unknown;
 };
 
+class TestDatabaseBuilderMySQL : public TestDatabaseBuilder
+{
+public:
+    TestDatabaseBuilderMySQL(const config_store& conf, data_provider_t provider_type)
+        : TestDatabaseBuilder(conf, provider_type)
+    {}
+public:
+    void build() override;
+};
+
 class TestDatabaseBuilderPostgres : public TestDatabaseBuilder
 {
 public:

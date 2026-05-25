@@ -95,6 +95,9 @@ void DacFixture::CreateTestDatabase(data_provider_t provider_type)
     std::unique_ptr<TestDatabaseBuilder> builder;
     switch (provider_type)
     {
+    case data_provider_t::mysql:
+        builder = std::make_unique<TestDatabaseBuilderMySQL>(m_conf, provider_type);
+        break;
     case data_provider_t::postgresql:
         builder = std::make_unique<TestDatabaseBuilderPostgres>(m_conf, provider_type);
         break;
@@ -102,7 +105,7 @@ void DacFixture::CreateTestDatabase(data_provider_t provider_type)
         builder = std::make_unique<TestDatabaseBuilderSQLServer>(m_conf, provider_type);
         break;
     default:
-        FAIL() << "Unsupported provider type: "
+        FAIL() << "TestDatabaseBuilder: unsupported provider type: "
                << provider_type_parser::to_name(provider_type)
                << "(" << int(provider_type) << ")";
     }
@@ -129,7 +132,7 @@ TestDatabaseBuilder::TestDatabaseBuilder(const config_store& conf, data_provider
 {}
 
 /*
- * TestDatabaseBuilderPostgres
+ * PostgreSQL
  */
 void TestDatabaseBuilderPostgres::build()
 {
@@ -144,6 +147,9 @@ void TestDatabaseBuilderPostgres::build()
     cn.execute(strutl::format("CREATE DATABASE {} WITH OWNER = {}", cs_user.database(), cs_user.user_name()));
 }
 
+/*
+ * SQL Server
+ */
 void TestDatabaseBuilderSQLServer::build()
 {
     connection cn(DacFixture::GetConnStrAdmin(m_conf, m_provider_type));
@@ -158,6 +164,25 @@ void TestDatabaseBuilderSQLServer::build()
         cs_user.user_name(), cs_user.password()));
     cn.execute(strutl::format("CREATE USER {0} FOR LOGIN {0}", cs_user.user_name()));
     cn.execute(strutl::format("CREATE USER {0} FOR LOGIN {0}", cs_user.user_name()));
+}
+
+/*
+ * MySQL
+ */
+void TestDatabaseBuilderMySQL::build()
+{
+    connection cn(DacFixture::GetConnStrAdmin(m_conf, m_provider_type));
+    connection_string_data cs_user = connection_string_parser().parse(DacFixture::GetConnStrUser(m_conf, m_provider_type));
+    ASSERT_FALSE(cs_user.database().empty()) << "Test database not specified";
+    cn.open();
+    cn.execute(strutl::format("DROP DATABASE IF EXISTS {}", cs_user.database()));
+    cn.execute(strutl::format("CREATE DATABASE {}", cs_user.database()));
+    // Recreate test user
+    cn.execute(strutl::format("DROP USER IF EXISTS '{0}'@'%'", cs_user.user_name()));
+    cn.execute(strutl::format("CREATE USER '{0}'@'%' IDENTIFIED BY '{1}'", cs_user.user_name(), cs_user.password()));
+    // Give the test user full access to the test DB
+    cn.execute(strutl::format("GRANT ALL PRIVILEGES ON {0}.* TO '{1}'@'%'", cs_user.database(), cs_user.user_name()));
+    cn.execute("FLUSH PRIVILEGES");
 }
 
 }

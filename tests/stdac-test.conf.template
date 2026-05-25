@@ -12,6 +12,11 @@ conn_str_admin = Provider=postgresql;Server=localhost;User=postgres;Password=Pas
 # Should have full rights to test database only
 conn_str_user = Provider=postgresql;Server=localhost;Database=stdac_test;User=stdac_test;Password=PassW0rd
 
+[MySQL]
+enabled = false
+conn_str_admin = Provider=mysql;Server=localhost;User=root;Password=PassW0rd
+conn_str_user = Provider=mysql;Server=localhost;Database=stdac_test;User=stdac_test;Password=PassW0rd
+
 [SQLServer]
 enabled = false
 conn_str_admin = Provider=mssql;Server=localhost;User=sa;Password=PassW0rd

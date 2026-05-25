@@ -12,6 +12,7 @@ namespace stdac
 provider_type_parser::rules_t provider_type_parser::m_rules = []
 {
     rules_t rules;
+    rules.emplace("MYSQL", data_provider_t::mysql);
     rules.emplace("MSSQL", data_provider_t::sqlserver);
     rules.emplace("SQL SERVER", data_provider_t::sqlserver);
     rules.emplace("SQLSERVER", data_provider_t::sqlserver);
