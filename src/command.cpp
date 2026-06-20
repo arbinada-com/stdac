@@ -46,6 +46,12 @@ row_count_t command::exec()
     return m_affected_rows;
 }
 
+data_reader_ptr_t command::execute_reader()
+{
+    data_cursor_ptr_t cursor;
+    return std::make_unique<data_reader>(std::move(cursor));
+}
+
 std::string command::apply_params()
 {
     sql_param_parser pp;

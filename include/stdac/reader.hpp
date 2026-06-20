@@ -17,8 +17,8 @@ public:
         explicit data_reader(data_cursor_ptr_t&& cursor);
         data_reader(const data_cursor_base&) = delete;
         data_reader& operator =(const data_reader&) = delete;
-        data_reader(data_reader&&);
-        data_reader& operator =(data_reader&&);
+        data_reader(data_reader&& src);
+        data_reader& operator =(data_reader&& src);
         ~data_reader();
 public:
         bool read();

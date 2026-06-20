@@ -12,10 +12,45 @@
 #endif
 #ifdef STDAC_PROVIDER_SQLSERVER
 #include "mssql_data_provider.hpp"
+#include "mssql_sql_generators.hpp"
 #endif
 #ifdef STDAC_PROVIDER_MYSQL
 #include "mysql_data_provider.hpp"
 #endif
+
+#define BEGIN_FACTORY(provider_type) \
+    switch (provider_type) {
+
+#ifdef STDAC_PROVIDER_POSTGRESQL
+#define FACTORY_POSTGRESQL(func) \
+    case data_provider_t::postgresql: return func;
+#else
+#define FACTORY_POSTGRESQL(func)
+#endif
+
+#ifdef STDAC_PROVIDER_SQLSERVER
+#define FACTORY_SQLSERVER(func) \
+    case data_provider_t::sqlserver: return func;
+#else
+#define FACTORY_SQLSERVER(func)
+#endif
+
+#ifdef STDAC_PROVIDER_MYSQL
+#define FACTORY_MYSQL(func) \
+    case data_provider_t::mysql: return func;
+#else
+#define FACTORY_MYSQL(func)
+#endif
+#define END_FACTORY(provider_type) \
+    default: \
+        throw stdac::exception( \
+            strutl::format("Unsupported data provider type: {} ({})", \
+                provider_type_parser::to_name(provider_type), \
+                static_cast<int>(provider_type) \
+            ) \
+        ); \
+    }
+
 
 namespace stdac
 {
@@ -25,28 +60,20 @@ namespace stdac
  */
 data_provider_sptr_t data_provider_factory::create(const connection_string_data& cs)
 {
-    switch (cs.provider_type())
-    {
-#ifdef STDAC_PROVIDER_POSTGRESQL
-    case data_provider_t::postgresql:
-        return std::make_shared<postgres_data_provider>(cs);
-#endif
-#ifdef STDAC_PROVIDER_SQLSERVER
-    case data_provider_t::sqlserver:
-        return std::make_shared<mssql_data_provider>(cs);
-#endif
-#ifdef STDAC_PROVIDER_MYSQL
-    case data_provider_t::mysql:
-        return std::make_shared<mysql_data_provider>(cs);
-#endif
-    default:
-        break;
-    }
-    throw stdac::exception(
-        strutl::format("Unsupported data provider type: {} ({})",
-                         provider_type_parser::to_name(cs.provider_type()),
-                         static_cast<int>(cs.provider_type()))
-    );
+    BEGIN_FACTORY(cs.provider_type())
+        FACTORY_POSTGRESQL(std::make_shared<postgres_data_provider>(cs))
+        FACTORY_SQLSERVER(std::make_shared<mssql_data_provider>(cs))
+        FACTORY_MYSQL(std::make_shared<mysql_data_provider>(cs))
+    END_FACTORY(cs.provider_type())
 }
+
+
+std::unique_ptr<sql_generator> create(const data_provider_t type)
+{
+    BEGIN_FACTORY(type)
+        FACTORY_SQLSERVER(std::make_unique<sql_generator_mssql>())
+    END_FACTORY(type)
+}
+
 
 }

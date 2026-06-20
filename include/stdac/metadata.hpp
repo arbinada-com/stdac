@@ -13,6 +13,22 @@
 namespace stdac::meta
 {
 
+/*
+ * Specific exceptions
+ */
+class column_not_found_exception : public stdac::exception
+{
+public:
+    column_not_found_exception(const std::string& name);
+};
+
+class duplicate_column_exception : public stdac::exception
+{
+public:
+    duplicate_column_exception(const std::string& name);
+};
+
+
 class qualified_name
 {
 public:
@@ -38,8 +54,10 @@ enum class sql_type_t
 {
     st_unknown,
     st_bigint,
+    st_blob,
     st_bool,
     st_bytes,
+    st_date,
     st_datetime,
     st_decimal,
     st_float,
@@ -49,9 +67,10 @@ enum class sql_type_t
     st_smallint,
     st_string,
     st_text,
+    st_timestamp,
+    st_wstring,
     st_xml
 };
-std::string to_string(const sql_type_t value);
 
 class sql_data_type
 {
@@ -79,6 +98,17 @@ private:
 };
 
 
+/*
+ * Basic implementation SQL data type mapping
+ */
+class sql_data_type_mapper
+{
+public:
+    virtual std::string to_sql(const sql_type_t& type) const;
+    virtual std::string to_sql(const sql_data_type& type) const;
+};
+
+
 class column
 {
 public:
@@ -90,6 +120,7 @@ public:
     column& operator =(column&&) = default;
 public:
     const std::string& name() const noexcept(true);
+    const sql_data_type& type() const noexcept(true) { return m_type; }
 private:
     std::string   m_name;
     sql_data_type m_type;
@@ -125,8 +156,10 @@ public:
     static meta::columns create_from_names(std::vector<std::string> col_names);
 public:
     iterator       begin()  noexcept       { return m_cols.begin(); }
+    const_iterator begin()  const noexcept { return m_cols.cbegin(); }
     const_iterator cbegin() const noexcept { return m_cols.cbegin(); }
     iterator       end()    noexcept       { return m_cols.end(); }
+    const_iterator end()    const noexcept { return m_cols.cend(); }
     const_iterator cend()   const noexcept { return m_cols.cend(); }
 public:
     const_iterator find(const std::string& name) const noexcept(true);
@@ -150,24 +183,13 @@ public:
     table& operator =(const table&) = delete;
     table(table&&) = default;
     table& operator =(table&&) = default;
+public:
+    const qualified_name& name() const noexcept(true) { return m_name; }
+    columns& cols() noexcept(true) { return m_cols; }
+    const columns& cols() const noexcept(true) { return m_cols; }
 private:
     qualified_name m_name;
     columns        m_cols;
-};
-
-/*
- * Specific exceptions
- */
-class column_not_found_exception : public stdac::exception
-{
-public:
-    column_not_found_exception(const std::string& name);
-};
-
-class duplicate_column_exception : public stdac::exception
-{
-public:
-    duplicate_column_exception(const std::string& name);
 };
 
 }

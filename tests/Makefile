@@ -22,6 +22,7 @@ SOURCES = \
 	variants_test.cpp \
 	common/containers_test.cpp \
 	common/metadata_test.cpp \
+	generators/sql_generators_test.cpp \
 	parsers/connection_string_parser_test.cpp \
 	parsers/numeric_parser_test.cpp \
 	parsers/provider_type_parser_test.cpp \

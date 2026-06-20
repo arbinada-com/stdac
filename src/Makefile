@@ -17,11 +17,14 @@ SOURCES = command.cpp \
 	connection.cpp \
 	connection_pool.cpp \
 	connection_state.cpp \
+	cursor.cpp \
 	dataset.cpp \
 	exceptions.cpp \
+	reader.cpp \
 	variants.cpp \
 	common/connection_strings.cpp \
 	common/metadata.cpp \
+	generators/sql_generators.cpp \
 	parsers/connection_string_parser.cpp \
 	parsers/numeric_parser.cpp \
 	parsers/provider_type_parser.cpp \

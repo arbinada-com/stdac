@@ -48,7 +48,7 @@ std::string qualified_name::object_name() const
 }
 
 /*
- * SQL data type
+ * SQL data types
  */
 sql_data_type::sql_data_type(const sql_type_t type)
     : sql_data_type(type, 0, 0)
@@ -61,6 +61,55 @@ sql_data_type::sql_data_type(const sql_type_t type, const std::size_t size)
 sql_data_type::sql_data_type(const sql_type_t type, const std::size_t size, const std::size_t precision)
     : m_sql_type(type), m_size(size), m_precision(precision)
 {}
+
+/*
+ * Basic SQL data type mapper
+ */
+std::string sql_data_type_mapper::to_sql(const sql_type_t& type) const
+{
+    switch (type)
+    {
+        case sql_type_t::st_bigint:    return "BIGINT";
+        case sql_type_t::st_blob:      return "BINARY LARGE OBJECT";
+        case sql_type_t::st_bool:      return "BOOLEAN";
+        case sql_type_t::st_bytes:     return "BINARY VARYING";
+        case sql_type_t::st_date:      return "DATE";
+        case sql_type_t::st_datetime:  return "DATETIME";
+        case sql_type_t::st_decimal:   return "DECIMAL";
+        case sql_type_t::st_float:     return "FLOAT";
+        case sql_type_t::st_int:       return "INTEGER";
+        case sql_type_t::st_json:      return "JSON";
+        case sql_type_t::st_money:     return "NUMERIC(19, 4)";
+        case sql_type_t::st_smallint:  return "SMALLINT";
+        case sql_type_t::st_string:    return "CHARACTER VARYING";
+        case sql_type_t::st_text:      return "CHARACTER LARGE OBJECT";
+        case sql_type_t::st_timestamp: return "TIMESTAMP";
+        case sql_type_t::st_wstring:   return "NATIONAL CHARACTER VARYING";
+        case sql_type_t::st_xml:       return "XML";
+        default:                       return "CHARACTER VARYING";
+    }
+}
+
+std::string sql_data_type_mapper::to_sql(const sql_data_type& type) const
+{
+    const std::string base = to_sql(type.sql_type());
+    switch (type.sql_type())
+    {
+        case sql_type_t::st_bytes:
+        case sql_type_t::st_string:
+        case sql_type_t::st_wstring:
+            return type.has_size()
+                ? strutl::format("{}({})", base, type.size())
+                : base;
+        case sql_type_t::st_decimal:
+            return (type.has_size() && type.has_precision())
+                ? strutl::format("{}({}, {})", base, type.size(), type.precision())
+                : base;
+        default:
+            return base;
+    }
+}
+
 
 /*
  * Column
@@ -98,7 +147,7 @@ void columns::clear()
 
 void columns::push_back(column_ptr_t col)
 {
-    if (find(col->name()) != cend())
+    if (find(col->name()) != end())
         throw duplicate_column_exception(col->name());
     m_cols.emplace_back(std::move(col));
 }
@@ -108,7 +157,7 @@ columns columns::create_from_names(std::vector<std::string> col_names)
     column_ptrs_t cols;
     for (const std::string& col_name : col_names)
     {
-        cols.push_back(make_unique<column>(col_name));
+        cols.push_back(std::make_unique<column>(col_name));
     }
     return columns(std::move(cols));
 }

@@ -19,7 +19,7 @@ class data_cursor_base
 public:
         const std::size_t default_fetch_rows = 25;
 public:
-        data_cursor_base();
+        data_cursor_base() {}
         data_cursor_base(const data_cursor_base&) = delete;
         data_cursor_base& operator =(const data_cursor_base&) = delete;
         data_cursor_base(data_cursor_base&&) = delete;
