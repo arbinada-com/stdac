@@ -119,8 +119,8 @@ column::column(const std::string& name)
     : column(name, sql_data_type(sql_type_t::st_unknown))
 {}
 
-column::column(const std::string& name, sql_data_type type)
-    : m_name(name), m_type(type)
+column::column(const std::string& name, const sql_data_type type, const bool nullable)
+    : m_name(name), m_type(type), m_nullable(nullable)
 {}
 
 const std::string& column::name() const noexcept(true)
@@ -220,9 +220,19 @@ table::table(qualified_name name)
     : m_name(name)
 {}
 
-column& table::create_column(std::string name, sql_type_t type)
+column& table::create_column(
+    const std::string& name,
+    const sql_type_t type,
+    const bool nullable,
+    const std::size_t size,
+    const std::size_t precision
+)
 {
-    m_cols.push_back(meta::column(name, meta::sql_data_type(type)));
+    m_cols.push_back(meta::column(
+        name,
+        meta::sql_data_type(type, size, precision),
+        nullable
+    ));
     return m_cols.get_by_name(name);
 }
 

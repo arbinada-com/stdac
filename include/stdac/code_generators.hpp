@@ -23,9 +23,13 @@ public:
     const std::string& lquote() const { return m_lquote; }
     const std::string& rquote() const { return m_rquote; }
     const meta::sql_data_type_mapper& data_type_mapper() const { return *m_mapper; }
+    std::string quote_name(const std::string& name, bool use_quotes = true) const;
+    std::string quote_name(const meta::qualified_name& name, bool use_quotes = true) const;
+    const std::string& indent() const { return m_indent; }
 protected:
-    std::string                m_lquote;
-    std::string                m_rquote;
+    std::string m_lquote;
+    std::string m_rquote;
+    std::string m_indent;
     std::unique_ptr<meta::sql_data_type_mapper> m_mapper;
 };
 
@@ -50,6 +54,8 @@ public:
     const table_gen_options& options() const noexcept(true) { return m_options; }
 public:
     virtual std::string create_table(const meta::table& table_def) const;
+public:
+    virtual std::string to_col_def(const meta::column& col) const;
 protected:
     code_gen_policy_sql_ptr m_policy;
     table_gen_options       m_options;

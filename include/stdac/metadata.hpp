@@ -113,7 +113,7 @@ class column
 {
 public:
     explicit column(const std::string& name);
-    column(const std::string& name, sql_data_type type);
+    column(const std::string& name, const sql_data_type type, const bool nullable = true);
     column(const column&) = default;
     column& operator =(const column&) = default;
     column(column&&) = default;
@@ -121,9 +121,12 @@ public:
 public:
     const std::string& name() const noexcept(true);
     const sql_data_type& type() const noexcept(true) { return m_type; }
+    bool nullable() const noexcept(true) { return m_nullable; }
+    void nullable(const bool value) noexcept(true) { m_nullable = value; }
 private:
     std::string   m_name;
     sql_data_type m_type;
+    bool          m_nullable;
 };
 
 using column_ptr_t = std::unique_ptr<column>;
@@ -188,7 +191,13 @@ public:
     const qualified_name& name() const noexcept(true) { return m_name; }
     columns& cols() noexcept(true) { return m_cols; }
     const columns& cols() const noexcept(true) { return m_cols; }
-    column& create_column(std::string name, sql_type_t type);
+    column& create_column(
+        const std::string& name,
+        const sql_type_t type,
+        const bool nullable = true,
+        const std::size_t size = 0,
+        const std::size_t precision = 0
+    );
 private:
     qualified_name m_name;
     columns        m_cols;
