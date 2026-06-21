@@ -179,12 +179,17 @@ columns::size_type columns::index_of(const std::string& name) const
     return it - m_cols.begin();
 }
 
-const column& columns::get_by_name(const std::string& name) const
+column& columns::get_by_name(const std::string& name)
 {
     auto it = find(name);
     if (it == m_cols.end())
         throw column_not_found_exception(name);
     return **it;
+}
+
+const column& columns::get_by_name(const std::string& name) const
+{
+    return const_cast<columns&>(*this).get_by_name(name);
 }
 
 const column& columns::operator[](const size_t index) const
@@ -214,6 +219,12 @@ table::table(const std::string& name)
 table::table(qualified_name name)
     : m_name(name)
 {}
+
+column& table::create_column(std::string name, sql_type_t type)
+{
+    m_cols.push_back(meta::column(name, meta::sql_data_type(type)));
+    return m_cols.get_by_name(name);
+}
 
 
 }

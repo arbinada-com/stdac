@@ -29,7 +29,7 @@ SOURCES = command.cpp \
 	parsers/numeric_parser.cpp \
 	parsers/provider_type_parser.cpp \
 	parsers/sql_param_parser.cpp \
-	providers/data_provider_factory.cpp \
+	providers/provider_factories.cpp \
 	providers/data_provider_intf.cpp \
 	$(PROVIDER_SOURCES) \
 	utils/config_utils.cpp \

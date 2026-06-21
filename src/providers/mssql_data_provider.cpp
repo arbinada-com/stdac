@@ -7,6 +7,7 @@
  */
 
 #include "mssql_data_provider.hpp"
+#include "common/common.hpp"
 
 #include <locale>
 #include <codecvt>
@@ -58,7 +59,7 @@ sqlwstr_t wstring_to_uc(const std::wstring& s)
 //    SQLHSTMT handle;
 //};
 /*
- * LOgin RAAI
+ * Login RAAI
  */
 struct loginrec_guard
 {

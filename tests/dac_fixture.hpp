@@ -4,7 +4,7 @@
  */
 #pragma once
 #include <gtest/gtest.h>
-#include "common/common.hpp"
+#include "stdac/data_providers.hpp"
 #include "utils/config_utils.hpp"
 
 namespace stdac::test
@@ -20,7 +20,14 @@ private:
 };
 
 
-class DacFixture : public testing::Test
+class DacFixtureBase : public testing::Test
+{
+protected:
+    data_provider_t m_data_provider_type = data_provider_t::unknown;
+};
+
+
+class DacFixture : public DacFixtureBase
 {
 public:
     static std::string GetConnStrAdmin(const config_store& conf, data_provider_t provider_type);
@@ -37,10 +44,9 @@ private:
     void CreateTestDatabase(data_provider_t provider_type);
     void LoadConfig();
 protected:
-    data_provider_t m_data_provider_type        = data_provider_t::unknown;
-    bool            m_rebuild_database_required = true;
-    config_store    m_conf;
-    NameGenerator   m_name_gen;
+    bool          m_rebuild_database_required = true;
+    config_store  m_conf;
+    NameGenerator m_name_gen;
 };
 
 

@@ -2,7 +2,6 @@
  ST DAC for C++
  (c) 2023-2026 Serguei Tarassov <serge@arbinada.com>
  */
-#include "common/common.hpp"
 #include "mssql_metadata.hpp"
 #include "stdac/string_utils.hpp"
 

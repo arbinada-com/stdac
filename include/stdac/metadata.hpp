@@ -164,6 +164,7 @@ public:
 public:
     const_iterator find(const std::string& name) const noexcept(true);
     size_type index_of(const std::string& name) const;
+    column& get_by_name(const std::string& name);
     const column& get_by_name(const std::string& name) const;
     const column& operator[](const size_t index) const;
     const column& operator[](const std::string& name) const;
@@ -187,6 +188,7 @@ public:
     const qualified_name& name() const noexcept(true) { return m_name; }
     columns& cols() noexcept(true) { return m_cols; }
     const columns& cols() const noexcept(true) { return m_cols; }
+    column& create_column(std::string name, sql_type_t type);
 private:
     qualified_name m_name;
     columns        m_cols;

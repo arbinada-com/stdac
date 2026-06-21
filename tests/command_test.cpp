@@ -26,6 +26,7 @@ protected:
         cn.execute(sql);
         sql = strutl::format("CREATE TABLE {} (id int NOT NULL)", table_name);
         cn.execute(sql);
+        
     }
 protected:
     void TestExec()
@@ -62,6 +63,7 @@ protected:
 };
 
 TEST_F(PostgreSQLCommandTest, Exec) { TestExec(); }
+TEST_F(PostgreSQLCommandTest, Reader) { TestReader(); }
 
 /*
  * SQLServer

@@ -3,7 +3,7 @@
  (c) 2023-2026 Serguei Tarassov <serge@arbinada.com>
  */
 #pragma once
-#include "generators/sql_generators.hpp"
+#include "stdac/code_generators.hpp"
 
 namespace stdac::meta
 {

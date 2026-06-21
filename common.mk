@@ -28,7 +28,9 @@ endif
 ifneq (,$(filter ALL SQLSERVER,$(PROVIDERS)))
 PROVIDER_CXXFLAGS += -DSTDAC_PROVIDER_SQLSERVER
 PROVIDER_LDFLAGS  += -lsybdb
-PROVIDER_SOURCES  += providers/mssql_data_provider.cpp
+PROVIDER_SOURCES  += providers/mssql_data_provider.cpp \
+	providers/mssql_metadata.cpp \
+	providers/mssql_generators.cpp
 endif
 
 ifneq (,$(filter ALL MYSQL,$(PROVIDERS)))
